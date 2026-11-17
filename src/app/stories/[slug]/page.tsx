@@ -1,0 +1,239 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import ArticleAI from "@/components/article/ArticleAI";
+import ArticleBody from "@/components/article/ArticleBody";
+import {
+  allArticleSlugs,
+  getArticleOrStory,
+} from "@/data/articles";
+import { fashionStories } from "@/data/fashion";
+
+export const instant = false;
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
+const wrap = "mx-auto w-full max-w-[1000px] px-5 md:px-7";
+const narrow = "mx-auto max-w-[680px]";
+
+// Generate a page for every available article and story.
+export function generateStaticParams() {
+  return allArticleSlugs().map((slug) => ({ slug }));
+}
+
+// Generate the browser title and description.
+export async function generateMetadata({
+  params,
+}: Props): Promise<Metadata> {
+  const a = getArticleOrStory((await params).slug);
+
+  return a
+    ? {
+      title: `${a.title} | Fashionably`,
+        description: a.intro,
+      }    : {};
+}
+
+export default async function ArticlePage({ params }: Props) {
+  const a = getArticleOrStory((await params).slug);
+
+  if (!a) notFound();
+
+  // Find related fashion stories from the same tab.
+  const related = fashionStories
+    .filter(
+      (s) => s.tab === a.tab && s.href !== `/stories/${a.slug}`
+    )
+    .slice(0, 3);
+
+  return (
+    <main className="pb-16">
+
+      {/* HEADER */}
+      <div className={`${wrap} pt-6`}>
+        <nav
+          aria-label="Breadcrumb"
+          className="text-[10px] text-muted"
+        >
+          <Link href="/" className="hover:text-ink">
+            Home
+          </Link>{" "}
+          /{" "}
+          <Link href="/fashion" className="hover:text-ink">
+            Fashion
+          </Link>{" "}
+          /{" "}
+          <Link
+            href={
+              a.tab === "How To"
+                ? "/fashion/how-to"
+                : "/fashion/celeb-style"
+            }
+            className="hover:text-ink"
+          >
+            {a.tab}
+          </Link>
+        </nav>
+
+        <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.14em]">
+          {a.section}
+        </p>
+
+        <h1 className="mt-3 max-w-[11em] font-display text-4xl leading-[1.05] md:text-6xl">
+          {a.title}
+        </h1>
+
+        <p className="mt-5 max-w-lg text-[14px] leading-relaxed text-muted md:text-base">
+          {a.intro}
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-1 border-b border-line pb-5 text-[11px] text-muted">
+          <span className="font-semibold text-ink">
+            By {a.author}
+          </span>
+
+          <span>Published {a.date}</span>
+
+          <span>{a.readTime}</span>
+        </div>
+
+        {/* HERO IMAGE */}
+        <figure className="mt-8">
+          <div className="relative aspect-[16/9] overflow-hidden bg-line md:aspect-[2/1]">
+            <Image
+              src={a.hero.src}
+              alt={a.title}
+              fill
+              unoptimized
+              className="object-cover object-[50%_35%]"
+            />
+          </div>
+
+          <figcaption className="mt-2 text-[10px] leading-snug text-muted">
+            {a.hero.caption}
+          </figcaption>
+        </figure>
+      </div>
+
+      {/* ARTICLE BODY */}
+      <div className={`${wrap} mt-10 md:mt-14`}>
+        <ArticleBody blocks={a.body} />
+      </div>
+
+      {/* AI STRIP + GET THE LOOK */}
+      <div className={`${wrap} mt-10`}>
+        <div className={narrow}>
+          <ArticleAI />
+
+          {/* GET THE LOOK */}
+          <div className="mt-8">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="font-display text-3xl">
+                Get the Look
+              </h2>
+
+              <p className="text-[9px] text-muted">
+                Affiliate links · we may earn a commission
+              </p>
+            </div>
+
+            <div className="mt-5 grid grid-cols-3 gap-3 md:gap-5">
+              {a.products.map((p) => (
+                <div key={p.name}>
+                  <Link
+                    href={p.href}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    className="group block"
+                  >
+                    <div
+                      role="img"
+                      aria-label={p.name}
+                      className="aspect-square bg-line bg-no-repeat transition duration-500 group-hover:opacity-90"
+                      style={{
+                        backgroundImage: `url(${p.src})`,
+                        backgroundSize:
+                          p.zoom > 1
+                            ? `${p.zoom * 100}% auto`
+                            : "cover",
+                        backgroundPosition: p.pos,
+                      }}
+                    />
+                  </Link>
+
+                  <p className="mt-2 text-[11px] leading-tight md:text-[12px]">
+                    {p.name}
+                  </p>
+
+                  <p className="text-[11px] text-muted">
+                    {p.price}
+                  </p>
+
+                  <Link
+                    href={p.href}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    className="mt-1.5 inline-block text-[10px] font-semibold underline underline-offset-2"
+                  >
+                    Shop Now ↗
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* RELATED STORIES */}
+      {related.length > 0 && (
+        <div className={`${wrap} mt-16 border-t border-ink pt-8`}>
+          <div className="flex items-end justify-between">
+            <h2 className="font-display text-3xl md:text-4xl">
+              Related stories
+            </h2>
+
+            <Link
+              href="/fashion/celeb-style"
+              className="text-[10px] uppercase tracking-[0.12em]"
+            >
+              View all stories
+            </Link>
+          </div>
+
+          <div className="-mx-5 mt-6 flex gap-3 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
+            {related.map((s) => (
+              <Link
+                key={s.title}
+                href={s.href}
+                className="group block w-[62%] shrink-0 md:w-auto"
+              >
+                <div className="relative aspect-[4/5] overflow-hidden bg-line">
+                  <Image
+                    src={s.image}
+                    alt={s.title}
+                    fill
+                    unoptimized
+                    className="object-cover transition duration-700 group-hover:scale-105"
+                  />
+                </div>
+
+                <p className="mt-3 text-[9px] uppercase tracking-[0.14em] text-muted">
+                  {s.category}
+                </p>
+
+                <h3 className="mt-1 font-display text-xl leading-snug">
+                  {s.title}
+                </h3>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+    </main>
+  );
+}
