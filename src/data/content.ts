@@ -108,47 +108,16 @@ export const trendingStories = [
     imageScale: 1.12,
   },
 ];
-
-export const essentialsStories = [
-  {
-    image: "/images/magazine/wellness.png",
-    title: "Dresses",
-    description: "Movement, colour, confidence",
-   href: "/fashion", 
-    imagePosition: "center",
-  },
-  {
-    image: "/images/hero/edit_side2.png",
-    title: "Sneakers",
-    description: "Everyday pairs, edited",
-   href: "/fashion", 
-    imagePosition: "center",
-  },
-  {
-    image: "/images/magazine/beauty.png",
-    title: "Beauty",
-    description: "Rituals, glow and gold",
-    href: "/beauty",    
-    imagePosition: "center",
-  },
-  {
-    image: "/images/magazine/travel.png",
-    title: "Bags",
-    description: "The carry-alls worth keeping",
-   href: "/fashion",  
-    imagePosition: "center",
-  },
-];
 export const brandPartnershipContent = {
   label: "For brands",
   title: "Be part of",
   italic: "the story.",
   description:
-    "Partner with Fashionably to reach readers who discover through stories, not search ads. Editorial features, shoppable campaigns and AI-guided placements.",
+    "Partner with Fashionora to reach readers who discover through stories, not search ads. Editorial features, shoppable campaigns and AI-guided placements.",
   services: [
     "Sponsored editorials",
     "Web story campaigns",
-    "Ask Fashionably recommendations",
+    "Ask Fashionora recommendations",
   ],
   buttonText: "Become a partner",
   buttonHref: "/contact",

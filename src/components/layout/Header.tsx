@@ -51,7 +51,7 @@ export default function Header() {
         </div>
 
         <Link href="/" className="whitespace-nowrap font-display text-3xl normal-case tracking-tight md:text-[44px]">
-          Fashionably
+          Fashionora
         </Link>
 
         <div className="flex justify-end">
@@ -96,7 +96,7 @@ export default function Header() {
             className="absolute inset-y-0 left-0 flex h-dvh w-[82%] max-w-[380px] flex-col overflow-hidden bg-white shadow-2xl"
           >
             <div className="flex h-[65px] shrink-0 items-center justify-between border-b border-line px-6">
-              <Link href="/" onClick={closeMenu} className="font-display text-2xl tracking-tight">Fashionably</Link>
+              <Link href="/" onClick={closeMenu} className="font-display text-2xl tracking-tight">Fashionora</Link>
               <button type="button" onClick={closeMenu} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center text-2xl">
                 ×
               </button>
@@ -104,7 +104,7 @@ export default function Header() {
 
             <div className="flex-1 overflow-y-auto px-6">
               <p className="border-b-2 border-ink py-5 text-[9px] font-medium uppercase tracking-[0.16em] text-muted">
-                Explore Fashionably
+                Explore Fashionora
               </p>
 
               <nav>

@@ -48,7 +48,7 @@ export default function AskModal({
   if (!open) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Ask Fashionably AI" className="rise fixed inset-0 z-[100] overflow-y-auto bg-white">
+    <div role="dialog" aria-modal="true" aria-label="Ask Fashionora AI" className="rise fixed inset-0 z-[100] overflow-y-auto bg-white">
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white px-5 py-3.5">
         <button onClick={close} className="text-[11px] font-medium uppercase tracking-[0.12em]">
           ← {backLabel}

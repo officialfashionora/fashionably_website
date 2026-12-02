@@ -114,7 +114,7 @@ function Thumb({ p }: { p: Piece }) {
 const label = "text-[10px] font-medium uppercase tracking-[0.12em] text-muted";
 const delay = (i: number, base = 200) => ({ animationDelay: `${base + i * 140}ms` });
 
-export default function AskFashionablyAI() {
+export default function AskFashionoraAI() {
   const [active, setActive] = useState<Prompt>("Office to dinner");
   const [asked, setAsked] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -158,9 +158,9 @@ export default function AskFashionablyAI() {
         {/* LEFT: heading, input, chips */}
         <div className={`min-w-0 ${seen ? "rise" : "opacity-0"}`}>
           <p className={`${label} mb-3 flex items-center gap-2`}>
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" /> Ask Fashionably
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" /> Ask Fashionora
           </p>
-          <h2 className="font-display text-4xl leading-none md:text-6xl">Ask Fashionably <i>AI</i></h2>
+          <h2 className="font-display text-4xl leading-none md:text-6xl">Ask Fashionora <i>AI</i></h2>
           <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-muted md:mt-4 md:text-sm">
             Tell us the occasion, the mood or what you need. We’ll suggest pieces, stories and ideas to start from.
           </p>
@@ -217,7 +217,7 @@ export default function AskFashionablyAI() {
                     <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink" style={{ animationDelay: `${i * 150}ms` }} />
                   ))}
                 </span>
-                Fashionably is curating your looks…
+                Fashionora is curating your looks…
               </p>
               <div className="mt-4 grid grid-cols-3 gap-3 sm:block sm:space-y-3">
                 {[0, 1, 2].map((i) => (

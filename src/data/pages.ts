@@ -66,13 +66,13 @@ type InfoPage = { title: string; intro: string; paragraphs?: string[]; cta?: { l
 // Footer pages, plus the pages for Search, Login and Profile.
 // The wording is placeholder text. Replace it with your real copy, especially privacy and reviews.
 export const infoPages: Record<string, InfoPage> = {
-  about: { title: "About Us", intro: "Fashionably is a fashion, beauty and lifestyle publication with honest recommendations and an AI guide.", paragraphs: ["Stories come first. Product recommendations support the stories, and every affiliate link is clearly labelled."] },
-  "brand-partnerships": { title: "Brand Partnerships", intro: "Partner with Fashionably to reach readers who discover through stories, not search ads.", paragraphs: ["We offer sponsored editorials, web story campaigns and AI-guided placements. Paid content is always labelled."], cta: { label: "Get in touch", href: "/contact" } },
+  about: { title: "About Us", intro: "Fashionora is a fashion, beauty and lifestyle publication with honest recommendations and an AI guide.", paragraphs: ["Stories come first. Product recommendations support the stories, and every affiliate link is clearly labelled."] },
+  "brand-partnerships": { title: "Brand Partnerships", intro: "Partner with Fashionora to reach readers who discover through stories, not search ads.", paragraphs: ["We offer sponsored editorials, web story campaigns and AI-guided placements. Paid content is always labelled."], cta: { label: "Get in touch", href: "/contact" } },
   contact: { title: "Contact", intro: "Questions, feedback or partnership ideas? We would love to hear from you.", paragraphs: ["A contact form and email address will be added here."] },
   privacy: { title: "Privacy", intro: "We collect only the data we need, for purposes we explain clearly.", paragraphs: ["The full privacy policy will be published here before launch."] },
   "how-reviews-work": { title: "How Reviews Work", intro: "We only publish genuine reviews from real readers.", paragraphs: ["Reviews are never invented or paid for, and sponsored or gifted products are always disclosed."] },
   "city-guide": { title: "City Guide", intro: "Boutiques, beauty destinations and lifestyle stores worth the trip.", cta: { label: "Try Find it nearby", href: "/#nearby" } },
-  search: { title: "Search", intro: "Search is coming soon.", cta: { label: "Ask Fashionably AI instead", href: "/#ask" } },
+  search: { title: "Search", intro: "Search is coming soon.", cta: { label: "Ask Fashionora AI instead", href: "/#ask" } },
   login: { title: "Login / Signup", intro: "Accounts are coming soon.", cta: { label: "Back to home", href: "/" } },
   profile: { title: "Profile", intro: "Your profile will appear here once accounts are live.", cta: { label: "Back to home", href: "/" } },
 };

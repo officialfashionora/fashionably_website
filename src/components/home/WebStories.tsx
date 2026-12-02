@@ -1,51 +1,90 @@
-import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import Container from "@/components/ui/Container";
-import Reveal from "@/components/ui/Reveal";
-import { storyHref } from "@/lib/links";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { getArticles } from "@/lib/api";
 
-// pos picks which part of the photo is visible: "left% top%". 50% 50% is the centre.
-const stories = [
-  { title: "Sneaker Edits", src: "/images/hero/edit_side2.png", pos: "50% 60%" },
-  { title: "Summer Glow", src: "/images/magazine/beauty.png", pos: "50% 40%" },
-  { title: "Island Diary", src: "/images/magazine/travel.png", pos: "50% 30%" },
-  { title: "Celeb Morning", src: "/images/magazine/horoscope.png", pos: "50% 40%" },
-  { title: "Yoga", src: "/images/magazine/wellness.png", pos: "50% 40%" },
-];
+type PublicWebStory = {
+  slug: string;
+  title: string;
+  description?: string;
+  status?: string;
+  webStory?: boolean;
+  hero?: {
+    image?: string;
+    alt?: string;
+  };
+  storySlides?: {
+    image?: string;
+  }[];
+};
 
-export default function WebStories() {
+export default async function WebStories() {
+  let stories: PublicWebStory[] = [];
+  let unavailable = false;
+
+  await connection();
+
+  try {
+    const result = await getArticles({ webStory: true, limit: 8 });
+    stories = (Array.isArray(result) ? result : []).filter(
+      (story: PublicWebStory) =>
+        story.webStory === true && story.status === "published"
+    );
+  } catch (error) {
+    console.error("Failed to load published Web Stories:", error);
+    unavailable = true;
+  }
+
   return (
-    <section id="stories" className="py-14 md:py-20">
+    <section className="border-t border-line py-12 md:py-16">
       <Container>
-        <Reveal>
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-display text-4xl leading-none md:text-6xl">
-              Web <i>Stories</i>
-            </h2>
-            <p className="max-w-xs text-sm text-muted">Swipe-sized looks, rituals and escapes.</p>
-          </div>
-        </Reveal>
+        <SectionHeading
+          title="Web"
+          italic="Stories"
+          note="Discover the latest stories in a visual, swipe-friendly format."
+        />
 
-        <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0">
-          {stories.map((s, i) => (
-            <Reveal key={s.title} delay={i * 120} className="w-[68%] shrink-0 snap-start md:w-auto">
-              <Link href={storyHref(s.title)} className="group relative block aspect-[3/4] overflow-hidden bg-line text-white">
-                <Image
-                  src={s.src}
-                  alt={s.title}
-                  fill
-                  unoptimized
-                  className="object-cover transition duration-700 group-hover:scale-105"
-                  style={{ objectPosition: s.pos }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                <span className="absolute inset-x-4 bottom-4 font-display text-2xl italic leading-tight md:text-[28px]">
-                  {s.title}
-                </span>
+        {stories.length > 0 ? (
+          <div className="grid grid-flow-col auto-cols-[56%] gap-4 overflow-x-auto pb-5 sm:auto-cols-[38%] md:auto-cols-[calc((100%-5rem)/6)] md:gap-5">
+            {stories.map((story) => (
+              <Link
+                key={story.slug}
+                href={`/stories/${encodeURIComponent(story.slug)}`}
+                className="group relative block aspect-[9/16] overflow-hidden bg-mist"
+                aria-label={`Read Web Story: ${story.title}`}
+              >
+                {story.hero?.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={story.hero.image}
+                    alt={story.hero.alt || story.title}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center font-display text-5xl text-muted">
+                    F.
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                <div className="absolute inset-x-4 bottom-4 text-white">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/75">
+                    {story.storySlides?.length || 0} slides
+                  </p>
+                  <h3 className="mt-2 line-clamp-3 font-display text-xl leading-tight md:text-2xl">
+                    {story.title}
+                  </h3>
+                </div>
               </Link>
-            </Reveal>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <p className="py-8 text-sm text-muted">
+            {unavailable
+              ? "Web Stories are temporarily unavailable."
+              : "No published Web Stories yet."}
+          </p>
+        )}
       </Container>
     </section>
   );

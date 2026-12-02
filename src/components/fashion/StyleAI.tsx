@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
-import AskFashionablyAI from "../home/AskFashionablyAI";
+import AskFashionoraAI from "../home/AskFashionoraAI";
 import AskModal from "../ui/AskModal";
 
 // Sample analysis for each look. A real AI would produce the tags; here they are prepared by hand.
@@ -54,7 +54,7 @@ export default function StyleAI() {
             <Container className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
                 <Reveal>
                     <p className="mb-3 flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" /> Introducing Fashionably AI
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" /> Introducing Fashionora AI
                         <span className="border border-line px-1.5 py-0.5 text-[8px] tracking-[0.1em]">Prototype</span>
                     </p>
                     <h2 className="max-w-[9em] font-display text-4xl leading-[1.02] md:text-6xl">Your Style, Reimagined with AI</h2>
@@ -104,7 +104,7 @@ export default function StyleAI() {
                 </Reveal>
             </Container>
                   <AskModal open={ask} onClose={() => setAsk(false)} backLabel="Back to Celeb Style">
-        <AskFashionablyAI />
+        <AskFashionoraAI />
       </AskModal>
     </section>
     );

@@ -3,48 +3,110 @@ import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StoryCard from "@/components/ui/StoryCard";
 import Hero from "@/components/home/Hero";
-import { editStories, magazineStories } from "@/data/content";
 import TrendingNow from "@/components/home/TrendingNow";
-import AskFashionablyAI from "@/components/home/AskFashionablyAI";
+import AskFashionoraAI from "@/components/home/AskFashionoraAI";
 import WebStories from "@/components/home/WebStories";
 import CuratedPicks from "@/components/home/CuratedPicks";
-import Essentials from "@/components/home/Essentials";
 import NewsletterCTA from "@/components/home/NewsletterCTA";
 import FindItNearby from "@/components/home/FindItNearby";
+import { getArticles } from "@/lib/api";
+import { Suspense } from "react";
 
+export const instant = false;
 
-export default function Home() {
+export default async function Home() {
+  let editStories: any[] = [];
+  let magazineStories: any[] = [];
+
+  try {
+    const [featuredArticles, allArticles, latestCategoryArticles] =
+      await Promise.all([
+        getArticles({ featured: true, limit: 3 }),
+        getArticles({ limit: 3 }),
+        getArticles({ latestPerCategory: true }),
+      ]);
+
+    // Exclude Web Stories from normal homepage editorial sections.
+    const editorialArticles = allArticles.filter(
+      (article: any) =>
+        !article.webStory && article.hero?.image
+    );
+
+    // Keep only featured editorial articles.
+    const featuredEditorial = featuredArticles.filter(
+      (article: any) =>
+        !article.webStory && article.hero?.image
+    );
+
+    // Use the featured article first, then fill the remaining
+    // two cards with other recent editorial articles.
+    const featuredSlugs = new Set(
+      featuredEditorial.map((article: any) => article.slug)
+    );
+
+    const editArticles = [
+      ...featuredEditorial,
+      ...editorialArticles.filter(
+        (article: any) => !featuredSlugs.has(article.slug)
+      ),
+    ].slice(0, 3);
+
+    editStories = editArticles.map((article: any) => ({
+      image: article.hero.image,
+      category: article.tab ?? article.category,
+      title: article.title,
+      description: article.description ?? "",
+      href: `/stories/${article.slug}`,
+    }));
+
+    magazineStories = latestCategoryArticles.map(
+      (article: any) => ({
+        image: article.hero.image,
+        category: article.category,
+        title: article.title,
+        description: article.description ?? "",
+        href: `/stories/${article.slug}`,
+      })
+    );
+  } catch (error) {
+    console.error("Failed to load homepage articles:", error);
+  }
+
   return (
     <main>
-      <Hero />
+      <Suspense
+        fallback={<div className="min-h-[560px] md:min-h-[680px]" />}
+      >
+        <Hero />
+      </Suspense>
 
-      {/* THE FASHIONABLY EDIT */}
+      {/* THE FASHIONORA EDIT */}
       <section id="edit" className="py-12 md:py-16">
         <Container>
           <SectionHeading
-            title="The Fashionably"
+            title="The Fashionora"
             italic="Edit"
             note="Three stories we are reading this week."
           />
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.45fr_1fr] md:gap-8">
-            {/* Featured Story */}
-            <StoryCard
-              {...editStories.featured}
-              variant="feature"
-            />
+          {editStories.length > 0 && (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.45fr_1fr] md:gap-8">
+              <StoryCard
+                {...editStories[0]}
+                variant="feature"
+              />
 
-            {/* Side Stories */}
-            <div className="grid grid-cols-2 gap-4 md:flex md:flex-col md:gap-8">
-              {editStories.sideStories.map((story) => (
-                <StoryCard
-                  key={story.title}
-                  {...story}
-                  variant="compact"
-                />
-              ))}
+              <div className="grid grid-cols-2 gap-4 md:flex md:flex-col md:gap-8">
+                {editStories.slice(1, 3).map((story) => (
+                  <StoryCard
+                    key={story.title}
+                    {...story}
+                    variant="compact"
+                  />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </Container>
       </section>
 
@@ -57,10 +119,10 @@ export default function Home() {
             note="Discover stories across fashion, beauty, travel and wellness."
           />
 
-          <div className="grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-4 md:gap-5">
-            {magazineStories.map((story) => (
+          <div className="grid grid-flow-col auto-cols-[75%] grid-rows-1 gap-4 overflow-x-auto pb-4 sm:auto-cols-[45%] md:auto-cols-[calc((100%-3.75rem)/4)] md:gap-5">
+            {magazineStories.map((story: any) => (
               <StoryCard
-                key={story.category}
+                key={story.href}
                 {...story}
                 variant="magazine"
               />
@@ -68,19 +130,16 @@ export default function Home() {
           </div>
         </Container>
       </section>
-      {/* TRENDING NOW */}
+
       <TrendingNow />
-      {/* ASK FASHIONABLY AI */}
-      <AskFashionablyAI />
-      {/* WEB STORIES */}
-      <WebStories />
-      {/* CURATED PICKS */}
+      <AskFashionoraAI />
+      <Suspense
+        fallback={<div className="min-h-[320px]" aria-busy="true" />}
+      >
+        <WebStories />
+      </Suspense>
       <CuratedPicks />
-      {/* THE ESSENTIALS */}
-      <Essentials />
-      {/* FIND IT NEARBY */}
       <FindItNearby />
-      {/* BE PART OF THE STORY */}
       <NewsletterCTA />
     </main>
   );

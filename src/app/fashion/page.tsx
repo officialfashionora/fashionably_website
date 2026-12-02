@@ -3,7 +3,7 @@ import PageHero from "@/components/ui/PageHero";
 import FashionStories from "@/components/fashion/FashionStories";
 
 export const metadata: Metadata = {
-  title: "Fashion | Fashionably",
+  title: "Fashion | Fashionora",
   description: "Fresh perspectives, inspiring looks and fashion stories worth discovering.",
 };
 

@@ -6,9 +6,9 @@ import { editStories, magazineStories, trendingStories } from "./content";
 export type Block =
   | { type: "p"; text: string; dropCap?: boolean }
   | { type: "h2"; text: string }
-  | { type: "quote"; text: string; by: string }
+  | { type: "quote"; text: string; by?: string }
   | { type: "pair"; items: { src: string; caption: string }[] }
-  | { type: "feature"; src: string; caption: string; label: string; title: string; paragraphs: string[] }
+  | { type: "feature"; src: string; caption: string; label: string; title: string; paragraphs: string[]; layout?: "image-left" | "image-right" }
   | { type: "wide"; src: string; caption: string };
 
 export type Product = { name: string; price: string; href: string; src: string; zoom: number; pos: string };
@@ -84,121 +84,121 @@ export const articles: Article[] = [
   },
 
 
-{
+  {
     slug: "7-sari-styling-ideas-that-bring-a-modern-touch-to-festive-dressing",
-  tab: "How To",
-  section: "Sari Styling",
-  title: "7 Sari Styling Ideas That Bring a Modern Touch to Festive Dressing",
-  intro:
-    "From contemporary drapes to statement accessories, discover seven fresh ways to make the timeless sari your own. Explore modern silhouettes, beautiful details and styling ideas for every occasion.",
-  author: "[Author name]",
-  date: "16 November 2026",
-  readTime: "5 min read",
+    tab: "How To",
+    section: "Sari Styling",
+    title: "7 Sari Styling Ideas That Bring a Modern Touch to Festive Dressing",
+    intro:
+      "From contemporary drapes to statement accessories, discover seven fresh ways to make the timeless sari your own. Explore modern silhouettes, beautiful details and styling ideas for every occasion.",
+    author: "[Author name]",
+    date: "16 November 2026",
+    readTime: "5 min read",
 
-  hero: {
-    src: "/images/fashion/sari.png",
-    caption:
-      "A contemporary take on traditional sari dressing. Photo: [credit / agency]",
-  },
-
-  body: [
-    {
-      type: "p",
-      dropCap: true,
-      text: "The sari has always been more than a garment. It is a canvas for personal expression, a celebration of craftsmanship and a silhouette that continues to evolve with every generation. Today, a fresh approach to draping, styling and accessorising is giving this timeless classic a modern identity.",
-    },
-    {
-      type: "p",
-      text: "From sculptural pleats to unexpected blouse combinations, the new ways to wear a sari are about finding a balance between tradition and individuality. Here are seven ideas worth taking inspiration from.",
-    },
-    {
-      type: "h2",
-      text: "The Art of Modern Sari Styling",
-    },
-    {
-      type: "p",
-      text: "Start with the drape. A neatly structured silhouette creates a polished appearance, while softer, fluid pleats bring movement and ease. Experiment with the pallu placement to create a look that feels distinctive without losing the elegance of the traditional sari.",
-    },
-    {
-      type: "p",
-      text: "Blouses offer another opportunity to experiment. Structured shoulders, contemporary necklines and interesting sleeve details can completely change the character of a familiar sari.",
-    },
-    {
-      type: "quote",
-      text: "The most beautiful styling choices are the ones that make a traditional look feel entirely your own.",
-      by: "Fashionably Style Notes",
-    },
-    {
-      type: "p",
-      text: "For festive occasions, consider pairing understated fabrics with statement jewellery. The contrast creates a thoughtful finish without making the overall look feel overwhelming.",
-    },
-    {
-      type: "pair",
-      items: [
-        {
-          src: "/images/fashion/sari.png",
-          caption: "The modern drape. A traditional silhouette with a contemporary attitude.",
-        },
-        {
-          src: "/images/celeb-style/accessories.png",
-          caption: "The finishing touch. Statement jewellery adds character to the look.",
-        },
-      ],
-    },
-    {
-      type: "feature",
-      src: "/images/celeb-style/accessories.png",
-      caption: "Jewellery details that bring a festive outfit together. Photo: [credit / agency]",
-      label: "The finishing touches",
-      title: "Accessories That Make the Look",
-      paragraphs: [
-        "Jewellery can define the mood of an entire outfit. Traditional temple pieces bring heritage and richness, while contemporary statement earrings create a more understated modern finish.",
-        "Choose one focal accessory and let it lead the look. A striking necklace, sculptural earrings or an elegant cocktail ring can add just the right amount of detail.",
-        "Keep the rest of the styling considered. A balanced combination of jewellery, hair and makeup allows the sari to remain the centrepiece.",
-      ],
-    },
-    {
-      type: "wide",
-      src: "/images/fashion/inspired.png",
-      caption: "A fresh interpretation of traditional occasion dressing. Photo: [credit / agency]",
-    },
-    {
-      type: "h2",
-      text: "Seven Ways to Refresh Your Sari Look",
-    },
-    {
-      type: "p",
-      text: "Experiment with a statement blouse, try a belt to define the waist, explore contemporary draping, pair traditional silk with modern jewellery, introduce contrasting textures, keep accessories minimal for an elegant finish, or choose an unexpected colour combination. Small styling decisions can make a familiar silhouette feel completely new.",
-    },
-  ],
-
-  products: [
-    {
-      name: "Statement earrings",
-      price: "₹2,490",
-      href: "#",
-      src: "/images/celeb-style/accessories.png",
-      zoom: 1.8,
-      pos: "15% 40%",
-    },
-    {
-      name: "Festive sari",
-      price: "₹5,900",
-      href: "#",
+    hero: {
       src: "/images/fashion/sari.png",
-      zoom: 1.2,
-      pos: "50% 50%",
+      caption:
+        "A contemporary take on traditional sari dressing. Photo: [credit / agency]",
     },
-    {
-      name: "Cocktail ring",
-      price: "₹1,890",
-      href: "#",
-      src: "/images/celeb-style/accessories.png",
-      zoom: 3,
-      pos: "88% 88%",
-    },
-  ],
-},
+
+    body: [
+      {
+        type: "p",
+        dropCap: true,
+        text: "The sari has always been more than a garment. It is a canvas for personal expression, a celebration of craftsmanship and a silhouette that continues to evolve with every generation. Today, a fresh approach to draping, styling and accessorising is giving this timeless classic a modern identity.",
+      },
+      {
+        type: "p",
+        text: "From sculptural pleats to unexpected blouse combinations, the new ways to wear a sari are about finding a balance between tradition and individuality. Here are seven ideas worth taking inspiration from.",
+      },
+      {
+        type: "h2",
+        text: "The Art of Modern Sari Styling",
+      },
+      {
+        type: "p",
+        text: "Start with the drape. A neatly structured silhouette creates a polished appearance, while softer, fluid pleats bring movement and ease. Experiment with the pallu placement to create a look that feels distinctive without losing the elegance of the traditional sari.",
+      },
+      {
+        type: "p",
+        text: "Blouses offer another opportunity to experiment. Structured shoulders, contemporary necklines and interesting sleeve details can completely change the character of a familiar sari.",
+      },
+      {
+        type: "quote",
+        text: "The most beautiful styling choices are the ones that make a traditional look feel entirely your own.",
+        by: "Fashionora Style Notes",
+      },
+      {
+        type: "p",
+        text: "For festive occasions, consider pairing understated fabrics with statement jewellery. The contrast creates a thoughtful finish without making the overall look feel overwhelming.",
+      },
+      {
+        type: "pair",
+        items: [
+          {
+            src: "/images/fashion/sari.png",
+            caption: "The modern drape. A traditional silhouette with a contemporary attitude.",
+          },
+          {
+            src: "/images/celeb-style/accessories.png",
+            caption: "The finishing touch. Statement jewellery adds character to the look.",
+          },
+        ],
+      },
+      {
+        type: "feature",
+        src: "/images/celeb-style/accessories.png",
+        caption: "Jewellery details that bring a festive outfit together. Photo: [credit / agency]",
+        label: "The finishing touches",
+        title: "Accessories That Make the Look",
+        paragraphs: [
+          "Jewellery can define the mood of an entire outfit. Traditional temple pieces bring heritage and richness, while contemporary statement earrings create a more understated modern finish.",
+          "Choose one focal accessory and let it lead the look. A striking necklace, sculptural earrings or an elegant cocktail ring can add just the right amount of detail.",
+          "Keep the rest of the styling considered. A balanced combination of jewellery, hair and makeup allows the sari to remain the centrepiece.",
+        ],
+      },
+      {
+        type: "wide",
+        src: "/images/fashion/inspired.png",
+        caption: "A fresh interpretation of traditional occasion dressing. Photo: [credit / agency]",
+      },
+      {
+        type: "h2",
+        text: "Seven Ways to Refresh Your Sari Look",
+      },
+      {
+        type: "p",
+        text: "Experiment with a statement blouse, try a belt to define the waist, explore contemporary draping, pair traditional silk with modern jewellery, introduce contrasting textures, keep accessories minimal for an elegant finish, or choose an unexpected colour combination. Small styling decisions can make a familiar silhouette feel completely new.",
+      },
+    ],
+
+    products: [
+      {
+        name: "Statement earrings",
+        price: "₹2,490",
+        href: "#",
+        src: "/images/celeb-style/accessories.png",
+        zoom: 1.8,
+        pos: "15% 40%",
+      },
+      {
+        name: "Festive sari",
+        price: "₹5,900",
+        href: "#",
+        src: "/images/fashion/sari.png",
+        zoom: 1.2,
+        pos: "50% 50%",
+      },
+      {
+        name: "Cocktail ring",
+        price: "₹1,890",
+        href: "#",
+        src: "/images/celeb-style/accessories.png",
+        zoom: 3,
+        pos: "88% 88%",
+      },
+    ],
+  },
 
 ];
 

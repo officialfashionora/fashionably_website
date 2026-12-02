@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import AskModal from "@/components/ui/AskModal";
-import AskFashionablyAI from "@/components/home/AskFashionablyAI";
+import AskFashionoraAI from "@/components/home/AskFashionoraAI";
 
 export default function ArticleAI() {
   const [open, setOpen] = useState(false);
 
   return (
     <section className="py-8">
-      <p className="mb-2 text-[9px] font-medium uppercase tracking-[0.14em] text-muted">✦ Fashionably AI</p>
+      <p className="mb-2 text-[9px] font-medium uppercase tracking-[0.14em] text-muted">✦ Fashionora AI</p>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="font-display text-2xl leading-tight">Explore This Look with Fashionably AI</h2>
+        <h2 className="font-display text-2xl leading-tight">Explore This Look with Fashionora AI</h2>
         <button
           onClick={() => setOpen(true)}
           className="shrink-0 bg-ink px-5 py-3 text-[10px] font-medium uppercase tracking-[0.14em] text-paper transition hover:opacity-80"
@@ -24,7 +24,7 @@ export default function ArticleAI() {
       </p>
 
       <AskModal open={open} onClose={() => setOpen(false)} backLabel="Back to article">
-        <AskFashionablyAI />
+        <AskFashionoraAI />
       </AskModal>
     </section>
   );

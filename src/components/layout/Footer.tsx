@@ -25,10 +25,10 @@ export default function Footer() {
           <Reveal className="col-span-3 min-w-0 lg:col-span-1">
             <Link
               href="/"
-              aria-label="Fashionably home"
+              aria-label="Fashionora home"
               className="inline-block whitespace-nowrap font-display text-[clamp(2.25rem,7vw,3.5rem)] leading-[0.9] tracking-[-0.06em] text-black lg:text-[64px]"
             >
-              Fashionably
+              Fashionora
             </Link>
 
             <p className="mt-3 max-w-[340px] text-[12px] leading-relaxed text-muted md:mt-5 md:text-base">
@@ -89,7 +89,7 @@ export default function Footer() {
 
         {/* BOTTOM BAR */}
         <div className="mt-7 flex items-center justify-between gap-3 border-t border-line pt-4 text-[10px] text-muted md:mt-14 md:text-[11px]">
-          <span>© 2026 Fashionably</span>
+          <span>© 2026 Fashionora</span>
           <span>Some links are affiliate links.</span>
         </div>
       </Container>

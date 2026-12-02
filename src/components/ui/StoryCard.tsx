@@ -19,6 +19,9 @@ export default function StoryCard({
   href,
   variant = "feature",
 }: StoryCardProps) {
+  // Normalize Windows-style image paths.
+  const imageSrc = image.replace(/\\/g, "/");
+
   const content = (
     <>
       <div
@@ -31,7 +34,7 @@ export default function StoryCard({
         }`}
       >
         <Image
-          src={image}
+          src={imageSrc}
           alt={title}
           fill
           priority={variant === "feature"}

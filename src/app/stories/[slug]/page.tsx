@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,11 +6,19 @@ import { notFound } from "next/navigation";
 
 import ArticleAI from "@/components/article/ArticleAI";
 import ArticleBody from "@/components/article/ArticleBody";
+import ArticleViewTracker from "@/components/article/ArticleViewTracker";
+import RelatedAffiliateProducts from "@/components/article/RelatedAffiliateProducts";
+import WebStoryViewer, {
+  type WebStorySlide,
+} from "@/components/stories/WebStoryViewer";
 import {
   allArticleSlugs,
   getArticleOrStory,
+  type Article,
+  type Block,
 } from "@/data/articles";
-import { fashionStories } from "@/data/fashion";
+import { getArticleBySlug, getArticles } from "@/lib/api";
+import { menu } from "@/data/navigation";
 
 export const instant = false;
 
@@ -17,41 +26,279 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
+type BackendBlock = {
+  type: string;
+  heading?: string;
+  text?: string;
+  paragraphs?: string[];
+  image?: string;
+  alt?: string;
+  caption?: string;
+  images?: {
+    image: string;
+    alt?: string;
+    caption?: string;
+  }[];
+  layout?: string;
+  by?: string;
+  label?: string;
+};
+
+type BackendArticle = {
+  title: string;
+  slug: string;
+  category: string;
+  tab?: string;
+  description: string;
+  author: string;
+  publishedAt?: string;
+  readTime: string;
+  hero: {
+    image: string;
+    alt?: string;
+    caption?: string;
+    credit?: string;
+  };
+  blocks: BackendBlock[];
+  products: {
+    name: string;
+    image: string;
+    price?: string;
+    link: string;
+  }[];
+  webStory?: boolean;
+  storySlides?: WebStorySlide[];
+};
+
+type PageContent =
+  | { kind: "article"; article: Article; trackViews: boolean }
+  | { kind: "web-story"; story: BackendArticle };
+
 const wrap = "mx-auto w-full max-w-[1000px] px-5 md:px-7";
 const narrow = "mx-auto max-w-[680px]";
 
-// Generate a page for every available article and story.
 export function generateStaticParams() {
   return allArticleSlugs().map((slug) => ({ slug }));
 }
+
+function convertBackendArticle(data: BackendArticle): Article {
+  // Blank line in the editor = new paragraph
+  const toParagraphs = (text?: string) =>
+    (text || "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+
+  const body: Block[] = data.blocks.flatMap((block): Block[] => {
+    switch (block.type) {
+      case "paragraph":
+        return toParagraphs(block.text).map((text) => ({ type: "p", text }));
+
+      case "heading":
+        return [
+          ...(block.heading ? [{ type: "h2" as const, text: block.heading }] : []),
+          // body text of a heading block (was being dropped)
+          ...toParagraphs(block.text).map((text) => ({ type: "p" as const, text })),
+        ];
+
+      case "quote":
+        return block.text
+          ? [{ type: "quote", text: block.text, by: block.by }]
+          : [];
+
+      case "image":
+        return block.image
+          ? [{ type: "wide", src: block.image, caption: block.caption || "" }]
+          : [];
+
+      case "imageGallery":
+        return block.images?.length
+          ? [{
+            type: "pair",
+            items: block.images.map((image) => ({
+              src: image.image,
+              caption: image.caption || image.alt || "",
+            })),
+          }]
+          : [];
+
+      case "splitSection":
+        return block.image && (block.heading || block.text)
+          ? [{
+            type: "feature",
+            src: block.image,
+            caption: block.caption || "",
+            label: block.label || "",          // no label = no eyebrow text
+            title: block.heading || "",
+            paragraphs: toParagraphs(block.text),
+            layout: block.layout as "image-left" | "image-right" | undefined,
+          }]
+          : [];
+
+      default:
+        return [];
+    }
+  });
+
+  const firstParagraph = body.findIndex((b) => b.type === "p");
+  if (firstParagraph >= 0) {
+    body[firstParagraph] = { ...body[firstParagraph], dropCap: true } as Block;
+  }
+
+  const date = data.publishedAt
+    ? new Date(data.publishedAt).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+    : "";
+
+  return {
+  slug: data.slug,
+  tab: data.tab ?? data.category,
+  section: data.category,
+    title: data.title,
+    intro: data.description,
+    author: data.author,
+    date,
+    readTime: data.readTime,
+    hero: {
+      src: data.hero.image,
+      caption: data.hero.caption || "",
+    },
+    body,
+    products: data.products.map((product) => ({
+      name: product.name,
+      price: product.price || "",
+      href: product.link || "#",
+      src: product.image,
+      zoom: 1,
+      pos: "50% 50%",
+    })),
+  };
+}
+
+
+// The public API returns only published records; local articles remain a fallback.
+async function getPageContent(slug: string): Promise<PageContent | null> {
+  try {
+    const backendArticle = await getArticleBySlug(slug);
+
+    if (backendArticle) {
+      const article = backendArticle as BackendArticle;
+      return article.webStory
+        ? { kind: "web-story", story: article }
+        : {
+          kind: "article",
+          article: convertBackendArticle(article),
+          trackViews: true,
+        };
+    }
+  } catch (error) {
+    console.error("Failed to load article:", error);
+  }
+
+  const localArticle = getArticleOrStory(slug);
+  return localArticle
+    ? { kind: "article", article: localArticle, trackViews: false }
+    : null;
+}
+
 
 // Generate the browser title and description.
 export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
-  const a = getArticleOrStory((await params).slug);
+  const content = await getPageContent((await params).slug);
+  const title =
+    content?.kind === "web-story"
+      ? content.story.title
+      : content?.article.title;
+  const description =
+    content?.kind === "web-story"
+      ? content.story.description
+      : content?.article.intro;
 
-  return a
+  return title
     ? {
-      title: `${a.title} | Fashionably`,
-        description: a.intro,
-      }    : {};
+      title: `${title} | Fashionora`,
+      description,
+    }
+    : {};
 }
 
 export default async function ArticlePage({ params }: Props) {
-  const a = getArticleOrStory((await params).slug);
+  const content = await getPageContent((await params).slug);
 
-  if (!a) notFound();
+  if (!content) notFound();
 
-  // Find related fashion stories from the same tab.
-  const related = fashionStories
-    .filter(
-      (s) => s.tab === a.tab && s.href !== `/stories/${a.slug}`
-    )
-    .slice(0, 3);
+  if (content.kind === "web-story") {
+    const storySlides = content.story.storySlides?.filter(
+      (slide) => slide.image
+    );
+    const slides =
+      storySlides?.length
+        ? storySlides
+        : content.story.hero.image
+          ? [
+            {
+              image: content.story.hero.image,
+              alt: content.story.hero.alt,
+              heading: content.story.title,
+            },
+          ]
+          : [];
+
+    if (slides.length === 0) notFound();
+
+    return (
+      <WebStoryViewer
+        story={{
+          title: content.story.title,
+          description: content.story.description,
+          slides,
+        }}
+      />
+    );
+  }
+
+  const a = content.article;
+
+  // Find the article's actual category and subcategory in the navigation.
+  const parentCategory = menu.find(
+    (item) => item.label === a.section
+  );
+
+  const childCategory = parentCategory?.children?.find(
+    (child) => child.label === a.tab
+  );
+
+  // Fetch related fashion stories from the backend.
+  let related: any[] = [];
+
+  try {
+    const relatedArticles = await getArticles({
+      category: "Fashion",
+      tab: a.tab,
+      limit: 10,
+    });
+
+    related = relatedArticles
+      .filter(
+        (article: any) =>
+          article.slug !== a.slug && article.hero?.image
+      )
+      .slice(0, 3)
+      .map((article: any) => ({
+        title: article.title,
+        category: article.tab ?? article.category,
+        image: article.hero.image,
+        href: `/stories/${article.slug}`,
+      }));
+  } catch (error) {
+    console.error("Failed to load related stories:", error);
+  }
 
   return (
     <main className="pb-16">
+      {content.trackViews && <ArticleViewTracker slug={a.slug} />}
 
       {/* HEADER */}
       <div className={`${wrap} pt-6`}>
@@ -61,22 +308,34 @@ export default async function ArticlePage({ params }: Props) {
         >
           <Link href="/" className="hover:text-ink">
             Home
-          </Link>{" "}
-          /{" "}
-          <Link href="/fashion" className="hover:text-ink">
-            Fashion
-          </Link>{" "}
-          /{" "}
-          <Link
-            href={
-              a.tab === "How To"
-                ? "/fashion/how-to"
-                : "/fashion/celeb-style"
-            }
-            className="hover:text-ink"
-          >
-            {a.tab}
           </Link>
+
+          {parentCategory && (
+            <>
+              {" / "}
+              <Link
+                href={parentCategory.href}
+                className="hover:text-ink"
+              >
+                {parentCategory.label}
+              </Link>
+            </>
+          )}
+
+          {childCategory && (
+            <>
+              {" / "}
+              <Link
+                href={childCategory.href}
+                className="hover:text-ink"
+              >
+                {childCategory.label}
+              </Link>
+            </>
+          )}
+
+          {" / "}
+          <span>{a.title}</span>
         </nav>
 
         <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.14em]">
@@ -130,63 +389,67 @@ export default async function ArticlePage({ params }: Props) {
           <ArticleAI />
 
           {/* GET THE LOOK */}
-          <div className="mt-8">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="font-display text-3xl">
-                Get the Look
-              </h2>
+          {a.products.length > 0 && (
+            <div className="mt-8">
+              <div className="flex items-end justify-between gap-4">
+                <h2 className="font-display text-3xl">
+                  Get the Look
+                </h2>
 
-              <p className="text-[9px] text-muted">
-                Affiliate links · we may earn a commission
-              </p>
+                <p className="text-[9px] text-muted">
+                  Affiliate links · we may earn a commission
+                </p>
+              </div>
+
+              <div className="mt-5 grid grid-cols-3 gap-3 md:gap-5">
+                {a.products.map((p) => (
+                  <div key={p.name}>
+                    <Link
+                      href={p.href}
+                      target="_blank"
+                      rel="sponsored noopener noreferrer"
+                      className="group block"
+                    >
+                      <div
+                        role="img"
+                        aria-label={p.name}
+                        className="aspect-square bg-line bg-no-repeat transition duration-500 group-hover:opacity-90"
+                        style={{
+                          backgroundImage: `url(${p.src})`,
+                          backgroundSize:
+                            p.zoom > 1
+                              ? `${p.zoom * 100}% auto`
+                              : "cover",
+                          backgroundPosition: p.pos,
+                        }}
+                      />
+                    </Link>
+
+                    <p className="mt-2 text-[11px] leading-tight md:text-[12px]">
+                      {p.name}
+                    </p>
+
+                    <p className="text-[11px] text-muted">
+                      {p.price}
+                    </p>
+
+                    <Link
+                      href={p.href}
+                      target="_blank"
+                      rel="sponsored noopener noreferrer"
+                      className="mt-1.5 inline-block text-[10px] font-semibold underline underline-offset-2"
+                    >
+                      Shop Now ↗
+                    </Link>
+                  </div>
+                ))}
+              </div>
             </div>
-
-            <div className="mt-5 grid grid-cols-3 gap-3 md:gap-5">
-              {a.products.map((p) => (
-                <div key={p.name}>
-                  <Link
-                    href={p.href}
-                    target="_blank"
-                    rel="sponsored noopener noreferrer"
-                    className="group block"
-                  >
-                    <div
-                      role="img"
-                      aria-label={p.name}
-                      className="aspect-square bg-line bg-no-repeat transition duration-500 group-hover:opacity-90"
-                      style={{
-                        backgroundImage: `url(${p.src})`,
-                        backgroundSize:
-                          p.zoom > 1
-                            ? `${p.zoom * 100}% auto`
-                            : "cover",
-                        backgroundPosition: p.pos,
-                      }}
-                    />
-                  </Link>
-
-                  <p className="mt-2 text-[11px] leading-tight md:text-[12px]">
-                    {p.name}
-                  </p>
-
-                  <p className="text-[11px] text-muted">
-                    {p.price}
-                  </p>
-
-                  <Link
-                    href={p.href}
-                    target="_blank"
-                    rel="sponsored noopener noreferrer"
-                    className="mt-1.5 inline-block text-[10px] font-semibold underline underline-offset-2"
-                  >
-                    Shop Now ↗
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
       </div>
+
+      <RelatedAffiliateProducts category={a.section} />
 
       {/* RELATED STORIES */}
       {related.length > 0 && (
