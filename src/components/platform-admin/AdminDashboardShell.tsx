@@ -6,7 +6,6 @@ import Link from "next/dist/client/link";
 import { useState } from "react";
 
 export default function AdminDashboardShell() {
-  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
  const navigation = [
@@ -15,7 +14,6 @@ export default function AdminDashboardShell() {
   { icon: "♙", label: "Influencer Management", href: "/platform-admin/influencers" },
   { icon: "₹", label: "Affiliate & Commissions", href: "/platform-admin/commissions" },
   { icon: "▤", label: "Brands & Shops", href: "/platform-admin/brands" },
-  { icon: "⌖", label: "City Management", href: "/platform-admin/cities" },
 ];
 
   const modules = [
@@ -24,30 +22,28 @@ export default function AdminDashboardShell() {
       title: "Product Management",
       description: "Manage external affiliate products and Fashionora's own products.",
       icon: "▣",
+      href: "/platform-admin/products",
     },
     {
       number: "02",
       title: "Influencer Management",
       description: "Manage influencer accounts, referral links and partnerships.",
       icon: "♙",
+      href: "/platform-admin/influencers",
     },
     {
       number: "03",
       title: "Affiliate & Commissions",
       description: "Monitor affiliate performance, commissions and payouts.",
       icon: "₹",
+      href: "/platform-admin/commissions",
     },
     {
       number: "04",
       title: "Brands & Shops",
       description: "Manage associated brands, businesses and retail partners.",
       icon: "▤",
-    },
-    {
-      number: "05",
-      title: "City Management",
-      description: "Manage locations and city-based business listings.",
-      icon: "⌖",
+      href: "/platform-admin/brands",
     },
   ];
 
@@ -167,9 +163,10 @@ export default function AdminDashboardShell() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
               {modules.map((module) => (
-                <div
+                <Link
                   key={module.number}
-                  className="min-w-0 border border-line bg-paper p-5 transition hover:border-ink sm:p-6"
+                  href={module.href}
+                  className="group min-w-0 border border-line bg-paper p-5 transition hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:p-6"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-2xl text-muted">
@@ -188,10 +185,11 @@ export default function AdminDashboardShell() {
                     {module.description}
                   </p>
 
-                  <p className="mt-5 text-[10px] uppercase tracking-[0.16em] text-muted">
-                    Module setup pending
-                  </p>
-                </div>
+                  <div className="mt-5 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.16em] text-muted transition-colors group-hover:text-ink">
+                    <span>Open module</span>
+                    <span aria-hidden="true">→</span>
+                  </div>
+                </Link>
               ))}
             </div>
           </div>

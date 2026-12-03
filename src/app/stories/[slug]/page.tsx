@@ -2,9 +2,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
-import ArticleAI from "@/components/article/ArticleAI";
 import ArticleBody from "@/components/article/ArticleBody";
 import ArticleViewTracker from "@/components/article/ArticleViewTracker";
 import RelatedAffiliateProducts from "@/components/article/RelatedAffiliateProducts";
@@ -17,7 +17,10 @@ import {
   type Article,
   type Block,
 } from "@/data/articles";
-import { getArticleBySlug, getArticles } from "@/lib/api";
+import {
+  getRequestArticleBySlug,
+  getRequestArticles,
+} from "@/lib/serverArticleApi";
 import { menu } from "@/data/navigation";
 
 export const instant = false;
@@ -70,12 +73,43 @@ type BackendArticle = {
   storySlides?: WebStorySlide[];
 };
 
+type RelatedArticle = {
+  title: string;
+  slug: string;
+  category: string;
+  tab?: string;
+  hero: { image: string };
+};
+
+type RelatedStory = {
+  title: string;
+  category: string;
+  image: string;
+  href: string;
+};
+
 type PageContent =
   | { kind: "article"; article: Article; trackViews: boolean }
   | { kind: "web-story"; story: BackendArticle };
 
 const wrap = "mx-auto w-full max-w-[1000px] px-5 md:px-7";
 const narrow = "mx-auto max-w-[680px]";
+
+function isRelatedArticle(article: unknown): article is RelatedArticle {
+  if (!article || typeof article !== "object") return false;
+  const record = article as Record<string, unknown>;
+  const hero = record.hero;
+
+  return (
+    typeof record.slug === "string" &&
+    typeof record.title === "string" &&
+    typeof record.category === "string" &&
+    (record.tab === undefined || typeof record.tab === "string") &&
+    typeof hero === "object" &&
+    hero !== null &&
+    typeof (hero as Record<string, unknown>).image === "string"
+  );
+}
 
 export function generateStaticParams() {
   return allArticleSlugs().map((slug) => ({ slug }));
@@ -179,7 +213,7 @@ function convertBackendArticle(data: BackendArticle): Article {
 // The public API returns only published records; local articles remain a fallback.
 async function getPageContent(slug: string): Promise<PageContent | null> {
   try {
-    const backendArticle = await getArticleBySlug(slug);
+    const backendArticle = await getRequestArticleBySlug(slug);
 
     if (backendArticle) {
       const article = backendArticle as BackendArticle;
@@ -218,13 +252,33 @@ export async function generateMetadata({
 
   return title
     ? {
-      title: `${title} | Fashionora`,
-      description,
-    }
+        title: `${title} | Fashionora`,
+        description,
+      }
     : {};
 }
 
-export default async function ArticlePage({ params }: Props) {
+export default function ArticlePage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto min-h-[65vh] w-full max-w-[1000px] px-5 py-16 md:px-7">
+          <div className="h-8 w-2/3 animate-pulse bg-mist" />
+          <div className="mt-8 aspect-[16/9] animate-pulse bg-mist" />
+          <div className="mx-auto mt-10 max-w-[680px] space-y-3">
+            <div className="h-4 animate-pulse bg-mist" />
+            <div className="h-4 animate-pulse bg-mist" />
+            <div className="h-4 w-4/5 animate-pulse bg-mist" />
+          </div>
+        </main>
+      }
+    >
+      <ArticlePageContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ArticlePageContent({ params }: Props) {
   const content = await getPageContent((await params).slug);
 
   if (!content) notFound();
@@ -270,23 +324,20 @@ export default async function ArticlePage({ params }: Props) {
     (child) => child.label === a.tab
   );
 
-  // Fetch related fashion stories from the backend.
-  let related: any[] = [];
+  // Fetch related stories from the article's category.
+  let related: RelatedStory[] = [];
 
   try {
-    const relatedArticles = await getArticles({
-      category: "Fashion",
-      tab: a.tab,
+    const relatedArticles: unknown[] = await getRequestArticles({
+      category: a.section,
       limit: 10,
     });
 
     related = relatedArticles
-      .filter(
-        (article: any) =>
-          article.slug !== a.slug && article.hero?.image
-      )
+      .filter(isRelatedArticle)
+      .filter((article) => article.slug !== a.slug)
       .slice(0, 3)
-      .map((article: any) => ({
+      .map((article) => ({
         title: article.title,
         category: article.tab ?? article.category,
         image: article.hero.image,
@@ -383,11 +434,9 @@ export default async function ArticlePage({ params }: Props) {
         <ArticleBody blocks={a.body} />
       </div>
 
-      {/* AI STRIP + GET THE LOOK */}
+      {/* GET THE LOOK */}
       <div className={`${wrap} mt-10`}>
         <div className={narrow}>
-          <ArticleAI />
-
           {/* GET THE LOOK */}
           {a.products.length > 0 && (
             <div className="mt-8">

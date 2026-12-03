@@ -1,12 +1,13 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import SectionTabs from "@/components/ui/SectionTabs";
 import StoryGrid from "@/components/fashion/StoryGrid";
 import { menu } from "@/data/navigation";
-import { getArticles } from "@/lib/api";
+import { getRequestArticles } from "@/lib/serverArticleApi";
 
 export const instant = false;
 
@@ -52,7 +53,28 @@ export async function generateMetadata({
     : {};
 }
 
-export default async function SubPage({ params }: Props) {
+export default function SubPage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-[65vh] animate-pulse bg-white" aria-busy="true">
+          <Container className="py-16">
+            <div className="mx-auto h-8 w-48 bg-mist" />
+            <div className="mt-12 grid gap-5 md:grid-cols-3">
+              <div className="aspect-[4/3] bg-mist md:col-span-2" />
+              <div className="aspect-[4/5] bg-mist" />
+              <div className="aspect-[4/5] bg-mist" />
+            </div>
+          </Container>
+        </main>
+      }
+    >
+      <SubPageContent params={params} />
+    </Suspense>
+  );
+}
+
+async function SubPageContent({ params }: Props) {
   const { slug, sub } = await params;
   const f = find(slug, sub);
 
@@ -69,7 +91,7 @@ export default async function SubPage({ params }: Props) {
   }[] = [];
 
   try {
-    const articles = await getArticles({
+    const articles = await getRequestArticles({
       category: parent.label,
       tab: child.label,
     });

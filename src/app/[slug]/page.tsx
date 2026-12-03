@@ -10,7 +10,7 @@ import TrendingNow from "@/components/home/TrendingNow";
 import WebStories from "@/components/home/WebStories";
 import { menu } from "@/data/navigation";
 import { categoryPages, infoPages } from "@/data/pages";
-import { getArticles } from "@/lib/api";
+import { getRequestArticles } from "@/lib/serverArticleApi";
 
 export const instant = false;
 
@@ -52,7 +52,28 @@ export async function generateMetadata({
   return {};
 }
 
-export default async function Page({ params }: Props) {
+export default function Page({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-[65vh] animate-pulse bg-white" aria-busy="true">
+          <Container className="py-16">
+            <div className="mx-auto h-8 w-48 bg-mist" />
+            <div className="mt-12 grid gap-5 md:grid-cols-3">
+              <div className="aspect-[4/3] bg-mist md:col-span-2" />
+              <div className="aspect-[4/5] bg-mist" />
+              <div className="aspect-[4/5] bg-mist" />
+            </div>
+          </Container>
+        </main>
+      }
+    >
+      <SectionPage params={params} />
+    </Suspense>
+  );
+}
+
+async function SectionPage({ params }: Props) {
   const { slug } = await params;
 
   const section = sections.find((m) => m.href === `/${slug}`);
@@ -88,7 +109,7 @@ export default async function Page({ params }: Props) {
     // Fetch regular section stories from the backend.
     if (!feature) {
       try {
-        const articles = await getArticles({
+        const articles = await getRequestArticles({
           category: section.label,
         });
 

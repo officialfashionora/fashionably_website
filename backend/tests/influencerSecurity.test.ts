@@ -1,25 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-    createInfluencerSetupToken,
     hashInfluencerPassword,
-    hashInfluencerSetupToken,
-    INFLUENCER_SETUP_TOKEN_TTL_MS,
     verifyInfluencerPassword,
 } from "../src/utils/influencerSecurity.js";
 import { isInfluencerEligibleProduct } from "../src/controllers/influencer.controller.js";
-
-test("setup tokens are random, hashed, and expire after 24 hours", () => {
-    const now = 1_800_000_000_000;
-    const first = createInfluencerSetupToken(now);
-    const second = createInfluencerSetupToken(now);
-
-    assert.match(first.token, /^[a-f0-9]{64}$/);
-    assert.notEqual(first.token, first.tokenHash);
-    assert.equal(first.tokenHash, hashInfluencerSetupToken(first.token));
-    assert.notEqual(first.token, second.token);
-    assert.equal(first.expiresAt.getTime(), now + INFLUENCER_SETUP_TOKEN_TTL_MS);
-});
 
 test("influencer passwords use salted scrypt hashes and verify safely", async () => {
     const password = "safe-example-password-123";

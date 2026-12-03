@@ -2,11 +2,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
 import FashionTabs from "@/components/fashion/FashionTabs";
-import StyleAI from "@/components/fashion/StyleAI";
-import { getArticles } from "@/lib/api";
+import { getRequestArticles } from "@/lib/serverArticleApi";
 
 export const instant = false;
 
@@ -16,11 +16,32 @@ export const metadata: Metadata = {
     "Celebrity outfits, red carpet moments and styling inspiration.",
 };
 
-export default async function CelebStylePage() {
+export default function CelebStylePage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-[65vh] animate-pulse bg-white" aria-busy="true">
+          <div className="mx-auto max-w-[1320px] px-5 py-16 md:px-7">
+            <div className="mx-auto h-8 w-48 bg-mist" />
+            <div className="mt-12 grid gap-5 md:grid-cols-3">
+              <div className="aspect-[4/3] bg-mist md:col-span-2" />
+              <div className="aspect-[4/5] bg-mist" />
+              <div className="aspect-[4/5] bg-mist" />
+            </div>
+          </div>
+        </main>
+      }
+    >
+      <CelebStyleContent />
+    </Suspense>
+  );
+}
+
+async function CelebStyleContent() {
   let looks: any[] = [];
 
   try {
-    const articles = await getArticles({
+    const articles = await getRequestArticles({
       category: "Fashion",
       tab: "Celeb Style",
     });
@@ -127,7 +148,6 @@ export default async function CelebStylePage() {
         </div>
       </Container>
 
-      <StyleAI />
     </main>
   );
 }

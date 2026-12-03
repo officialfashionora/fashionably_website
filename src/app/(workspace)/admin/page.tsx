@@ -129,12 +129,6 @@ export default function AdminDashboard() {
             Web Stories
           </Link>
 
-          <Link
-            href="/admin/media"
-            className="block rounded-lg px-4 py-3 text-sm text-gray-600 transition hover:bg-gray-100 hover:text-black"
-          >
-            Media Library
-          </Link>
         </nav>
 
         <div className="mt-12 border-t border-gray-100 pt-5">

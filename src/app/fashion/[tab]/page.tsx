@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import FashionTabs from "@/components/fashion/FashionTabs";
 import StoryGrid from "@/components/fashion/StoryGrid";
-import { getArticles } from "@/lib/api";
+import { getRequestArticles } from "@/lib/serverArticleApi";
 
 export const instant = false;
 type Props = {
@@ -37,7 +38,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : {};
 }
 
-export default async function FashionTabPage({ params }: Props) {
+export default function FashionTabPage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-[65vh] animate-pulse bg-white" aria-busy="true">
+          <Container className="py-16">
+            <div className="mx-auto h-8 w-48 bg-mist" />
+            <div className="mt-12 grid gap-5 md:grid-cols-3">
+              <div className="aspect-[4/3] bg-mist md:col-span-2" />
+              <div className="aspect-[4/5] bg-mist" />
+              <div className="aspect-[4/5] bg-mist" />
+            </div>
+          </Container>
+        </main>
+      }
+    >
+      <FashionTabContent params={params} />
+    </Suspense>
+  );
+}
+
+async function FashionTabContent({ params }: Props) {
   const t = tabs[(await params).tab];
 
   if (!t) notFound();
@@ -46,7 +68,7 @@ export default async function FashionTabPage({ params }: Props) {
 let stories = [];
 
 try {
-  const articles = await getArticles({
+  const articles = await getRequestArticles({
     category: "Fashion",
     tab: t.name,
   });

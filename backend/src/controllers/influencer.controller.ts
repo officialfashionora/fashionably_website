@@ -3,14 +3,11 @@ import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Business from "../models/business.model.js";
 import Influencer, {
-    type InfluencerSetupStatus,
     type InfluencerStatus,
     type InfluencerSocialMedia,
 } from "../models/influencer.model.js";
 import InfluencerProductAssignment from "../models/influencerProductAssignment.model.js";
 import Product from "../models/product.model.js";
-import { createInfluencerSetupToken } from "../utils/influencerSecurity.js";
-import { sendInfluencerSetupInvitation } from "../services/influencerInvitation.js";
 
 type ProfileFields = {
     name: string;
@@ -54,12 +51,6 @@ function isInfluencerStatus(value: string): value is InfluencerStatus {
     return value === "active" || value === "inactive";
 }
 
-function isInfluencerSetupStatus(
-    value: string
-): value is InfluencerSetupStatus {
-    return value === "pending" || value === "completed";
-}
-
 function safeInfluencer(influencer: any) {
     return {
         _id: influencer._id,
@@ -68,8 +59,7 @@ function safeInfluencer(influencer: any) {
         phone: influencer.phone,
         socialMedia: influencer.socialMedia,
         status: influencer.status,
-        setupStatus: influencer.setupStatus,
-        setupCompletedAt: influencer.setupCompletedAt,
+        approvalStatus: influencer.approvalStatus || "approved",
         createdAt: influencer.createdAt,
         updatedAt: influencer.updatedAt,
     };
@@ -108,16 +98,16 @@ function validateProfileFields(
         fields.email = input.email.trim().toLowerCase();
     }
 
-    if (!partial || Object.prototype.hasOwnProperty.call(input, "phone")) {
+    if (Object.prototype.hasOwnProperty.call(input, "phone")) {
         const phone =
             typeof input.phone === "string" ? input.phone.trim() : "";
         const digits = phone.replace(/\D/g, "");
         if (
             phone.length > 32 ||
-            digits.length < 7 ||
-            !PHONE_PATTERN.test(phone)
+            (phone.length > 0 &&
+                (digits.length < 7 || !PHONE_PATTERN.test(phone)))
         ) {
-            return { error: "Enter a valid influencer phone number." };
+            return { error: "Enter a valid influencer phone number or leave it blank." };
         }
         fields.phone = phone;
     }
@@ -157,61 +147,9 @@ function validateProfileFields(
     return { fields };
 }
 
-function inviteFailureMessage(status: "unconfigured" | "failed" | "activation_failed") {
-    if (status === "unconfigured") {
-        return "Influencer profile saved, but invitation email was not sent because Resend is not configured.";
-    }
-    if (status === "activation_failed") {
-        return "The email provider accepted the invitation, but its setup token could not be activated. Please send a replacement invitation.";
-    }
-    return "Influencer profile saved, but the invitation email could not be delivered. Check the email configuration and retry.";
-}
-
-async function issueSetupInvitation(
-    influencerId: mongoose.Types.ObjectId,
-    currentEmail: string,
-    recipientEmail: string,
-    profileUpdates: Partial<ProfileFields> = {}
-): Promise<"sent" | "unconfigured" | "failed" | "activation_failed"> {
-    const setupToken = createInfluencerSetupToken();
-    const delivery = await sendInfluencerSetupInvitation(
-        recipientEmail,
-        typeof profileUpdates.name === "string"
-            ? profileUpdates.name
-            : (await Influencer.findById(influencerId).select("name"))?.name ||
-                  "Influencer",
-        setupToken.token
-    );
-
-    if (delivery.status !== "sent") return delivery.status;
-
-    try {
-        const influencer = await Influencer.findOneAndUpdate(
-            {
-                _id: influencerId,
-                email: currentEmail,
-                setupStatus: "pending" satisfies InfluencerSetupStatus,
-            },
-            {
-                $set: {
-                    ...profileUpdates,
-                    email: recipientEmail,
-                    setupTokenHash: setupToken.tokenHash,
-                    setupTokenExpiresAt: setupToken.expiresAt,
-                },
-            },
-            { new: true, runValidators: true }
-        );
-        return influencer ? "sent" : "activation_failed";
-    } catch {
-        console.error("Delivered influencer invitation could not be activated.");
-        return "activation_failed";
-    }
-}
-
 export async function getInfluencers(req: Request, res: Response) {
     try {
-        const { search, status, setupStatus } = req.query;
+        const { search, status } = req.query;
         const filter: Record<string, unknown> = {};
 
         if (typeof status === "string") {
@@ -223,17 +161,6 @@ export async function getInfluencers(req: Request, res: Response) {
                 return;
             }
             filter.status = status;
-        }
-
-        if (typeof setupStatus === "string") {
-            if (!isInfluencerSetupStatus(setupStatus)) {
-                res.status(400).json({
-                    success: false,
-                    message: "Choose Pending or Completed as the setup status.",
-                });
-                return;
-            }
-            filter.setupStatus = setupStatus;
         }
 
         if (typeof search === "string" && search.trim()) {
@@ -248,84 +175,39 @@ export async function getInfluencers(req: Request, res: Response) {
         const influencers = await Influencer.find(filter)
             .sort({ createdAt: -1 })
             .lean();
+        const assignmentCounts = influencers.length
+            ? await InfluencerProductAssignment.aggregate<{
+                  _id: mongoose.Types.ObjectId;
+                  count: number;
+              }>([
+                  {
+                      $match: {
+                          active: true,
+                          influencerId: {
+                              $in: influencers.map((influencer) => influencer._id),
+                          },
+                      },
+                  },
+                  { $group: { _id: "$influencerId", count: { $sum: 1 } } },
+              ])
+            : [];
+        const countByInfluencer = new Map(
+            assignmentCounts.map((entry) => [String(entry._id), entry.count])
+        );
         res.status(200).json({
             success: true,
             count: influencers.length,
-            influencers: influencers.map(safeInfluencer),
+            influencers: influencers.map((influencer) => ({
+                ...safeInfluencer(influencer),
+                assignedProductCount:
+                    countByInfluencer.get(String(influencer._id)) || 0,
+            })),
         });
     } catch (error) {
         console.error("Unable to fetch influencer profiles.", error);
         res.status(500).json({
             success: false,
             message: "Unable to fetch influencer profiles.",
-        });
-    }
-}
-
-export async function createInfluencer(req: Request, res: Response) {
-    const validation = validateProfileFields(req.body, false);
-    if (validation.error || !validation.fields) {
-        res.status(400).json({
-            success: false,
-            message: validation.error || "Enter valid influencer details.",
-        });
-        return;
-    }
-
-    try {
-        const profile = validation.fields as ProfileFields;
-        const existing = await Influencer.exists({ email: profile.email });
-        if (existing) {
-            res.status(409).json({
-                success: false,
-                message: "An influencer account already uses this email.",
-            });
-            return;
-        }
-
-        const influencer = await Influencer.create({
-            ...profile,
-            status: "inactive",
-            setupStatus: "pending",
-        });
-
-        const invitationStatus = await issueSetupInvitation(
-            influencer._id,
-            influencer.email,
-            influencer.email,
-            { name: influencer.name }
-        );
-        const invitationSent = invitationStatus === "sent";
-
-        res.status(201).json({
-            success: true,
-            influencer: safeInfluencer(influencer),
-            invitation: {
-                sent: invitationSent,
-                status: invitationStatus,
-            },
-            message: invitationSent
-                ? "Influencer created and invitation email sent."
-                : inviteFailureMessage(invitationStatus),
-        });
-    } catch (error) {
-        if (
-            error &&
-            typeof error === "object" &&
-            "code" in error &&
-            error.code === 11000
-        ) {
-            res.status(409).json({
-                success: false,
-                message: "An influencer account already uses this email.",
-            });
-            return;
-        }
-
-        console.error("Unable to create influencer profile.", error);
-        res.status(500).json({
-            success: false,
-            message: "Unable to create influencer profile.",
         });
     }
 }
@@ -399,48 +281,6 @@ export async function updateInfluencer(req: Request, res: Response) {
                 });
                 return;
             }
-
-            if (influencer.setupStatus === "pending") {
-                const email = fields.email;
-                const invitationStatus = await issueSetupInvitation(
-                    influencer._id,
-                    influencer.email,
-                    email,
-                    fields
-                );
-                if (invitationStatus !== "sent") {
-                    res.status(
-                        invitationStatus === "unconfigured" ||
-                            invitationStatus === "failed"
-                            ? 503
-                            : 500
-                    ).json({
-                        success: false,
-                        invitation: {
-                            sent: false,
-                            status: invitationStatus,
-                        },
-                        message: inviteFailureMessage(invitationStatus),
-                    });
-                    return;
-                }
-
-                const updated = await Influencer.findById(id).lean();
-                if (!updated) {
-                    res.status(404).json({
-                        success: false,
-                        message: "Influencer not found.",
-                    });
-                    return;
-                }
-                res.status(200).json({
-                    success: true,
-                    influencer: safeInfluencer(updated),
-                    invitation: { sent: true, status: "sent" },
-                    message: "Influencer profile updated and replacement invitation sent.",
-                });
-                return;
-            }
         }
 
         const updated = await Influencer.findByIdAndUpdate(
@@ -486,7 +326,7 @@ export async function updateInfluencerStatus(req: Request, res: Response) {
     }
 
     try {
-        const influencer = await Influencer.findById(id);
+        const influencer = await Influencer.findById(id).select("+passwordHash");
         if (!influencer) {
             res.status(404).json({
                 success: false,
@@ -494,15 +334,18 @@ export async function updateInfluencerStatus(req: Request, res: Response) {
             });
             return;
         }
-        if (status === "active" && influencer.setupStatus !== "completed") {
+        if (status === "active" && !influencer.passwordHash) {
             res.status(409).json({
                 success: false,
-                message: "Complete password setup before activating this influencer.",
+                message: "The influencer must register and create a password before approval.",
             });
             return;
         }
 
         influencer.status = status;
+        if (status === "active") {
+            influencer.approvalStatus = "approved";
+        }
         await influencer.save();
         res.status(200).json({
             success: true,
@@ -517,67 +360,6 @@ export async function updateInfluencerStatus(req: Request, res: Response) {
         res.status(500).json({
             success: false,
             message: "Unable to update influencer status.",
-        });
-    }
-}
-
-export async function resendInfluencerInvitation(req: Request, res: Response) {
-    const id = String(req.params.id);
-    if (!mongoose.isValidObjectId(id)) {
-        res.status(400).json({ success: false, message: "Invalid influencer ID." });
-        return;
-    }
-
-    try {
-        const influencer = await Influencer.findById(id);
-        if (!influencer) {
-            res.status(404).json({
-                success: false,
-                message: "Influencer not found.",
-            });
-            return;
-        }
-        if (influencer.setupStatus !== "pending") {
-            res.status(409).json({
-                success: false,
-                message: "Password setup is already complete; an invitation cannot be resent.",
-            });
-            return;
-        }
-
-        const invitationStatus = await issueSetupInvitation(
-            influencer._id,
-            influencer.email,
-            influencer.email,
-            { name: influencer.name }
-        );
-        if (invitationStatus !== "sent") {
-            res.status(
-                invitationStatus === "unconfigured" ||
-                    invitationStatus === "failed"
-                    ? 503
-                    : 500
-            ).json({
-                success: false,
-                invitation: {
-                    sent: false,
-                    status: invitationStatus,
-                },
-                message: inviteFailureMessage(invitationStatus),
-            });
-            return;
-        }
-
-        res.status(200).json({
-            success: true,
-            invitation: { sent: true, status: "sent" },
-            message: "Replacement invitation email sent.",
-        });
-    } catch (error) {
-        console.error("Unable to resend influencer invitation.", error);
-        res.status(500).json({
-            success: false,
-            message: "Unable to resend influencer invitation.",
         });
     }
 }

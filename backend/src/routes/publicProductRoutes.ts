@@ -11,6 +11,19 @@ router.get("/", async (req, res) => {
       status: "published",
     };
 
+    if (typeof req.query.search === "string" && req.query.search.trim()) {
+      const search = req.query.search
+        .trim()
+        .slice(0, 100)
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { brand: { $regex: search, $options: "i" } },
+        { category: { $regex: search, $options: "i" } },
+        { retailer: { $regex: search, $options: "i" } },
+      ];
+    }
+
     if (typeof req.query.category === "string" && req.query.category.trim()) {
       const category = req.query.category
         .trim()

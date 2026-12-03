@@ -5,7 +5,7 @@ import Link from "next/link";
 import Container from "@/components/ui/Container";
 import { menu } from "@/data/navigation";
 
-const small = "text-[10px] md:text-[11px] font-medium uppercase tracking-[0.08em]";
+const small = "text-xs md:text-[13px] font-medium uppercase tracking-[0.08em]";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -70,7 +70,7 @@ export default function Header() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="whitespace-nowrap text-[9px] font-medium uppercase tracking-[0.08em] transition-colors hover:text-muted"
+                  className="whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.08em] transition-colors hover:text-muted md:text-xs"
                 >
                   {item.label}
                 </Link>
@@ -103,7 +103,7 @@ export default function Header() {
             </div>
 
             <div className="flex-1 overflow-y-auto px-6">
-              <p className="border-b-2 border-ink py-5 text-[9px] font-medium uppercase tracking-[0.16em] text-muted">
+              <p               className="border-b-2 border-ink py-5 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
                 Explore Fashionora
               </p>
 
@@ -116,7 +116,7 @@ export default function Header() {
                         <Link
                           href={item.href}
                           onClick={closeMenu}
-                          className="flex-1 py-4 text-[11px] font-medium uppercase tracking-[0.12em]"
+                          className="flex-1 py-4 text-xs font-medium uppercase tracking-[0.12em]"
                         >
                           {item.label}
                         </Link>
@@ -150,10 +150,10 @@ export default function Header() {
               </nav>
 
               <div className="mt-5 border-t-2 border-ink">
-                <Link href="/login" onClick={closeMenu} className="block border-b border-line py-5 text-[10px] font-medium uppercase tracking-[0.12em]">
+                <Link href="/login" onClick={closeMenu} className="block border-b border-line py-5 text-xs font-medium uppercase tracking-[0.12em]">
                   Login / Sign Up
                 </Link>
-                <Link href="/profile" onClick={closeMenu} className="block border-b border-line py-5 text-[10px] font-medium uppercase tracking-[0.12em]">
+                <Link href="/profile" onClick={closeMenu} className="block border-b border-line py-5 text-xs font-medium uppercase tracking-[0.12em]">
                   My Profile
                 </Link>
               </div>

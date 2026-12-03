@@ -17,7 +17,9 @@ export default function SiteChrome({
 
   const isDashboardRoute =
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/platform-admin");
+    pathname.startsWith("/platform-admin") ||
+    pathname === "/influencer" ||
+    pathname.startsWith("/influencer/");
 
   if (isDashboardRoute) {
     return <>{children}</>;

@@ -1,15 +1,14 @@
-
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StoryCard from "@/components/ui/StoryCard";
 import Hero from "@/components/home/Hero";
 import TrendingNow from "@/components/home/TrendingNow";
-import AskFashionoraAI from "@/components/home/AskFashionoraAI";
 import WebStories from "@/components/home/WebStories";
 import CuratedPicks from "@/components/home/CuratedPicks";
 import NewsletterCTA from "@/components/home/NewsletterCTA";
 import FindItNearby from "@/components/home/FindItNearby";
-import { getArticles } from "@/lib/api";
+import { getRequestArticles } from "@/lib/serverArticleApi";
+
 import { Suspense } from "react";
 
 export const instant = false;
@@ -21,9 +20,9 @@ export default async function Home() {
   try {
     const [featuredArticles, allArticles, latestCategoryArticles] =
       await Promise.all([
-        getArticles({ featured: true, limit: 3 }),
-        getArticles({ limit: 3 }),
-        getArticles({ latestPerCategory: true }),
+        getRequestArticles({ featured: true, limit: 3 }),
+getRequestArticles({ limit: 3 }),
+getRequestArticles({ latestPerCategory: true }),
       ]);
 
     // Exclude Web Stories from normal homepage editorial sections.
@@ -132,7 +131,6 @@ export default async function Home() {
       </section>
 
       <TrendingNow />
-      <AskFashionoraAI />
       <Suspense
         fallback={<div className="min-h-[320px]" aria-busy="true" />}
       >

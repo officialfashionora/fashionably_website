@@ -169,9 +169,6 @@ export default function WebStoriesPage() {
             Web Stories
           </Link>
 
-          <div className="rounded-lg px-4 py-3 text-sm text-gray-400">
-            Media Library
-          </div>
         </nav>
 
         <div className="mt-12 border-t border-gray-100 pt-5">

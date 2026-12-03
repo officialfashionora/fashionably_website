@@ -102,7 +102,18 @@ export const getArticles = async (req: Request, res: Response) => {
     } else {
       filter.webStory = { $ne: true };
     }
-    if (q) filter.title = { $regex: String(q), $options: "i" };
+    if (typeof q === "string" && q.trim()) {
+      const safeQuery = q
+        .trim()
+        .slice(0, 100)
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { title: { $regex: safeQuery, $options: "i" } },
+        { description: { $regex: safeQuery, $options: "i" } },
+        { category: { $regex: safeQuery, $options: "i" } },
+        { tab: { $regex: safeQuery, $options: "i" } },
+      ];
+    }
 
     const articleQuery = Article.find(filter).sort({
       publishedAt: -1,

@@ -1,7 +1,7 @@
 import mongoose, { Document, Schema } from "mongoose";
 
 export type InfluencerStatus = "active" | "inactive";
-export type InfluencerSetupStatus = "pending" | "completed";
+export type InfluencerApprovalStatus = "pending" | "approved";
 
 export type InfluencerSocialMedia = {
     platform: string;
@@ -14,11 +14,8 @@ export interface IInfluencer extends Document {
     phone: string;
     socialMedia: InfluencerSocialMedia[];
     status: InfluencerStatus;
-    setupStatus: InfluencerSetupStatus;
+    approvalStatus: InfluencerApprovalStatus;
     passwordHash?: string;
-    setupTokenHash?: string;
-    setupTokenExpiresAt?: Date;
-    setupCompletedAt?: Date;
 }
 
 const socialMediaSchema = new Schema<InfluencerSocialMedia>(
@@ -40,7 +37,7 @@ const influencerSchema = new Schema<IInfluencer>(
             trim: true,
             maxlength: 254,
         },
-        phone: { type: String, required: true, trim: true, maxlength: 32 },
+        phone: { type: String, default: "", trim: true, maxlength: 32 },
         socialMedia: { type: [socialMediaSchema], default: [] },
         status: {
             type: String,
@@ -48,25 +45,18 @@ const influencerSchema = new Schema<IInfluencer>(
             default: "inactive",
             required: true,
         },
-        setupStatus: {
+        approvalStatus: {
             type: String,
-            enum: ["pending", "completed"],
-            default: "pending",
+            enum: ["pending", "approved"],
+            default: "approved",
             required: true,
         },
         passwordHash: { type: String, select: false },
-        setupTokenHash: { type: String, select: false },
-        setupTokenExpiresAt: { type: Date, select: false },
-        setupCompletedAt: { type: Date },
     },
     { timestamps: true }
 );
 
-influencerSchema.index({ status: 1, setupStatus: 1, createdAt: -1 });
-influencerSchema.index(
-    { setupTokenHash: 1 },
-    { unique: true, sparse: true }
-);
+influencerSchema.index({ status: 1, approvalStatus: 1, createdAt: -1 });
 
 const Influencer =
     mongoose.models.Influencer ||

@@ -1,25 +1,8 @@
 import crypto from "node:crypto";
-
-export const INFLUENCER_SETUP_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_HASH_N = 32768;
 const PASSWORD_HASH_R = 8;
 const PASSWORD_HASH_P = 1;
 const PASSWORD_HASH_BYTES = 64;
-
-export function createInfluencerSetupToken(now = Date.now()) {
-    const token = crypto.randomBytes(32).toString("hex");
-    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-
-    return {
-        token,
-        tokenHash,
-        expiresAt: new Date(now + INFLUENCER_SETUP_TOKEN_TTL_MS),
-    };
-}
-
-export function hashInfluencerSetupToken(token: string) {
-    return crypto.createHash("sha256").update(token).digest("hex");
-}
 
 function derivePasswordHash(password: string, salt: Buffer) {
     return new Promise<Buffer>((resolve, reject) => {

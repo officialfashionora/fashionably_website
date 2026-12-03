@@ -24,7 +24,8 @@ import imageUploadRoutes from "./routes/imageUploadRoutes.js";
 import businessRoutes from "./routes/businessRoutes.js";
 import publicBusinessRoutes from "./routes/publicBusinessRoutes.js";
 import platformAdminInfluencerRoutes from "./routes/platformAdminInfluencerRoutes.js";
-import influencerSetupRoutes from "./routes/influencerSetupRoutes.js";
+import influencerPortalRoutes from "./routes/influencerPortalRoutes.js";
+import publicFashionoraProductRoutes from "./routes/publicFashionoraProductRoutes.js";
 
 
 dotenv.config();
@@ -69,11 +70,12 @@ app.use("/api/platform-admin/auth", platformAdminAuthRoutes);
 app.use("/api/platform-admin/products", productRoutes);
 app.use("/api/product-clicks", productClickRoutes);
 app.use("/api/public/products", publicProductRoutes);
+app.use("/api/public/fashionora-products", publicFashionoraProductRoutes);
 app.use("/api/public/businesses", publicBusinessRoutes);
 app.use("/api/platform-admin/images", imageUploadRoutes);
 app.use("/api/platform-admin/businesses", businessRoutes);
 app.use("/api/platform-admin/influencers", platformAdminInfluencerRoutes);
-app.use("/api/influencer", influencerSetupRoutes);
+app.use("/api/influencer", influencerPortalRoutes);
 app.use(
   "/api/platform-admin/external-affiliate-products",
   externalAffiliateRoutes
