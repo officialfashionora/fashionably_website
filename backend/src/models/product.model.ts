@@ -17,6 +17,7 @@ export interface IProduct extends Document {
 
     price: number;
     originalPrice?: number;
+    costPrice?: number;
     currency: string;
 
     retailer?: string;
@@ -115,6 +116,11 @@ const productSchema = new Schema<IProduct>(
         },
 
         originalPrice: {
+            type: Number,
+            min: 0,
+        },
+
+        costPrice: {
             type: Number,
             min: 0,
         },

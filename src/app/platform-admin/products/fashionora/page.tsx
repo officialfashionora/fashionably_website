@@ -14,6 +14,7 @@ type Product = {
   category: string;
   images: string[];
   price: number;
+  stockQuantity?: number;
   currency?: string;
   status: ProductStatus;
   sourceType: ProductSource;
@@ -636,6 +637,24 @@ export default function FashionoraProductsPage() {
                       <p className="mt-3 text-sm font-medium">
                         {formatPrice(product.price, product.currency)}
                       </p>
+
+                      {typeof product.stockQuantity === "number" && (
+                        <p className="mt-2 text-xs">
+                          Available stock:{" "}
+                          <span
+                            className={`font-semibold ${
+                              product.stockQuantity === 0
+                                ? "text-red-600"
+                                : product.stockQuantity <= 5
+                                  ? "text-amber-600"
+                                  : "text-green-700"
+                            }`}
+                          >
+                            {product.stockQuantity} units
+                          </span>
+                        </p>
+                      )}
+
                       <p className="mt-2 text-xs text-gray-500">
                         Influencer promotion:{" "}
                         {product.influencerEligible ? "Eligible" : "Not eligible"}

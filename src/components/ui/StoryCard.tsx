@@ -37,6 +37,7 @@ export default function StoryCard({
           src={imageSrc}
           alt={title}
           fill
+          unoptimized
           priority={variant === "feature"}
           sizes={
             variant === "feature"

@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
@@ -20,7 +21,11 @@ type Product = {
   retailer?: string;
 };
 
-export default function CuratedPicks() {
+export default function CuratedPicks({
+  showExploreAllLink = true,
+}: {
+  showExploreAllLink?: boolean;
+} = {}) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -140,6 +145,21 @@ export default function CuratedPicks() {
             ))}
           </div>
         )}
+
+        {showExploreAllLink &&
+          !loading &&
+          !error &&
+          products.length > 0 && (
+            <div className="mt-10 flex justify-center">
+              <Link
+                href="/curated-picks"
+                className="inline-flex items-center gap-3 border border-ink px-8 py-4 text-[10px] font-medium uppercase tracking-[0.18em] transition-colors hover:bg-ink hover:text-white"
+              >
+                Explore All Curated Picks
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          )}
 
         <p
           id="disclosure"

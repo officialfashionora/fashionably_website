@@ -124,11 +124,21 @@ function validateFashionoraProduct(
         return "Original price should not be lower than selling price.";
     }
 
-    if (
+    if (product.sourceType === "fashionora_owned") {
+        const stockQuantity = numberFrom(product.stockQuantity);
+
+        if (
+            !Number.isInteger(stockQuantity) ||
+            stockQuantity < 0
+        ) {
+            return "Stock quantity is required and must be a non-negative whole number for Fashionora-owned products.";
+        }
+    } else if (
         product.stockQuantity !== undefined &&
         product.stockQuantity !== null
     ) {
         const stockQuantity = numberFrom(product.stockQuantity);
+
         if (
             !Number.isInteger(stockQuantity) ||
             stockQuantity < 0

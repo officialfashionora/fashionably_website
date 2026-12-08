@@ -34,6 +34,9 @@ async function forwardInfluencerRequest(
       "products",
       "profile",
       "password",
+      "commissions",
+      "conversions",
+      "performance",
     ]);
     if (!allowedRoutes.has(route)) {
       return NextResponse.json(

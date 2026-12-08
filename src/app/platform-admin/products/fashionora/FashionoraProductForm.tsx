@@ -48,7 +48,7 @@ type Product = {
   influencerCommission?: {
     commissionType: CommissionType;
     commissionValue: number;
-  };
+  } | null;
 };
 
 type ProductForm = {
@@ -211,7 +211,7 @@ export default function FashionoraProductForm({
           commissionType:
             product.influencerCommission?.commissionType || "percentage",
           commissionValue:
-            product.influencerCommission === undefined
+            product.influencerCommission?.commissionValue == null
               ? ""
               : String(product.influencerCommission.commissionValue),
         };

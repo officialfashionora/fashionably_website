@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
+import ContactForm from "@/components/contact/ContactForm";
 import SectionTabs from "@/components/ui/SectionTabs";
 import StoryGrid from "@/components/fashion/StoryGrid";
 import TrendingNow from "@/components/home/TrendingNow";
@@ -183,19 +184,25 @@ async function SectionPage({ params }: Props) {
           {info.intro}
         </p>
 
-        <div className="mt-6 space-y-4 text-[14px] leading-[1.8] text-ink/80">
-          {info.paragraphs?.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </div>
+        {slug === "contact" ? (
+          <ContactForm />
+        ) : (
+          <>
+            <div className="mt-6 space-y-4 text-[14px] leading-[1.8] text-ink/80">
+              {info.paragraphs?.map((t) => (
+                <p key={t}>{t}</p>
+              ))}
+            </div>
 
-        {info.cta && (
-          <Link
-            href={info.cta.href}
-            className="mt-8 inline-block bg-ink px-6 py-3.5 text-[10px] font-medium uppercase tracking-[0.16em] text-paper transition hover:opacity-80"
-          >
-            {info.cta.label}
-          </Link>
+            {info.cta && (
+              <Link
+                href={info.cta.href}
+                className="mt-8 inline-block bg-ink px-6 py-3.5 text-[10px] font-medium uppercase tracking-[0.16em] text-paper transition hover:opacity-80"
+              >
+                {info.cta.label}
+              </Link>
+            )}
+          </>
         )}
       </Container>
     </main>

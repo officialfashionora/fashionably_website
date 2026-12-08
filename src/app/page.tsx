@@ -5,6 +5,7 @@ import Hero from "@/components/home/Hero";
 import TrendingNow from "@/components/home/TrendingNow";
 import WebStories from "@/components/home/WebStories";
 import CuratedPicks from "@/components/home/CuratedPicks";
+import FashionoraOwnedProducts from "@/components/home/FashionoraOwnedProducts";
 import NewsletterCTA from "@/components/home/NewsletterCTA";
 import FindItNearby from "@/components/home/FindItNearby";
 import { getRequestArticles } from "@/lib/serverArticleApi";
@@ -57,19 +58,26 @@ getRequestArticles({ latestPerCategory: true }),
       description: article.description ?? "",
       href: `/stories/${article.slug}`,
     }));
+magazineStories = latestCategoryArticles.map(
+  (article: any) => ({
+    image: article.hero.image,
+    category: article.category,
+    title: article.title,
+    description: article.description ?? "",
+    href: `/stories/${article.slug}`,
+  })
+);
 
-    magazineStories = latestCategoryArticles.map(
-      (article: any) => ({
-        image: article.hero.image,
-        category: article.category,
-        title: article.title,
-        description: article.description ?? "",
-        href: `/stories/${article.slug}`,
-      })
-    );
-  } catch (error) {
-    console.error("Failed to load homepage articles:", error);
-  }
+// TEMPORARY DEBUG LOG
+console.log(
+  "HOMEPAGE IMAGE URLS:",
+  editStories.map((story) => story.image),
+  magazineStories.map((story) => story.image)
+);
+
+} catch (error) {
+  console.error("Failed to load homepage articles:", error);
+}
 
   return (
     <main>
@@ -136,6 +144,7 @@ getRequestArticles({ latestPerCategory: true }),
       >
         <WebStories />
       </Suspense>
+      <FashionoraOwnedProducts />
       <CuratedPicks />
       <FindItNearby />
       <NewsletterCTA />

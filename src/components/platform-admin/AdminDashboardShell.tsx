@@ -1,20 +1,28 @@
 
 "use client";
 
-import { usePathname } from "next/dist/client/components/navigation";
-import Link from "next/dist/client/link";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
 
 export default function AdminDashboardShell() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
 
- const navigation = [
-  { icon: "⌂", label: "Overview", href: "/platform-admin" },
-  { icon: "▣", label: "Product Management", href: "/platform-admin/products" },
-  { icon: "♙", label: "Influencer Management", href: "/platform-admin/influencers" },
-  { icon: "₹", label: "Affiliate & Commissions", href: "/platform-admin/commissions" },
-  { icon: "▤", label: "Brands & Shops", href: "/platform-admin/brands" },
-];
+  const navigation = [
+    { icon: "⌂", label: "Overview", href: "/platform-admin" },
+    { icon: "▣", label: "Product Management", href: "/platform-admin/products" },
+    { icon: "▣", label: "Order Management", href: "/platform-admin/orders" },
+    { icon: "♙", label: "Influencer Management", href: "/platform-admin/influencers" },
+    { icon: "✉", label: "Partnership Enquiries", href: "/platform-admin/partnership-enquiries" },
+    { icon: "▤", label: "Brands & Shops", href: "/platform-admin/brands" },
+  ];
+
+  const currentSection =
+    [...navigation]
+      .sort((a, b) => b.href.length - a.href.length)
+      .find((item) => isNavigationItemActive(pathname, item.href))?.label ??
+    "Platform Admin";
 
   const modules = [
     {
@@ -26,20 +34,27 @@ export default function AdminDashboardShell() {
     },
     {
       number: "02",
+      title: "Order Management",
+      description: "View customer orders, track payments and manage order fulfilment.",
+      icon: "▣",
+      href: "/platform-admin/orders",
+    },
+    {
+      number: "03",
       title: "Influencer Management",
       description: "Manage influencer accounts, referral links and partnerships.",
       icon: "♙",
       href: "/platform-admin/influencers",
     },
     {
-      number: "03",
-      title: "Affiliate & Commissions",
-      description: "Monitor affiliate performance, commissions and payouts.",
-      icon: "₹",
-      href: "/platform-admin/commissions",
+      number: "04",
+      title: "Partnership Enquiries",
+      description: "Review and follow up on enquiries submitted through Fashionora.",
+      icon: "✉",
+      href: "/platform-admin/partnership-enquiries",
     },
     {
-      number: "04",
+      number: "05",
       title: "Brands & Shops",
       description: "Manage associated brands, businesses and retail partners.",
       icon: "▤",
@@ -110,10 +125,10 @@ export default function AdminDashboardShell() {
 
             <div>
               <p className="text-[10px] uppercase tracking-[0.15em] text-muted sm:text-xs">
-                Fashionora / Overview
+                Fashionora / {currentSection}
               </p>
               <h2 className="mt-1 text-sm font-semibold sm:text-lg">
-                Admin Workspace
+                {currentSection}
               </h2>
             </div>
           </div>
@@ -146,8 +161,8 @@ export default function AdminDashboardShell() {
             </h1>
 
             <p className="mt-5 max-w-xl text-sm leading-7 text-muted">
-              Manage products, influencers, affiliate partnerships,
-              commissions and business listings from one central workspace.
+              Manage products, orders, influencers, partnership enquiries and
+              business listings from one central workspace.
             </p>
           </div>
 
@@ -246,10 +261,7 @@ function SidebarNavigation({
 
       <nav className="space-y-1">
         {navigation.map((item) => {
-          const active =
-            item.href === "/platform-admin"
-              ? pathname === item.href
-              : pathname.startsWith(item.href);
+          const active = isNavigationItemActive(pathname, item.href);
 
           return (
             <Link
@@ -257,11 +269,10 @@ function SidebarNavigation({
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`flex w-full items-center gap-3 px-3 py-3 text-left text-sm transition ${
-                active
+              className={`flex w-full items-center gap-3 px-3 py-3 text-left text-sm transition ${active
                   ? "bg-night font-medium text-white"
                   : "text-muted hover:bg-mist hover:text-ink"
-              }`}
+                }`}
             >
               <span className="w-5 text-center text-base">
                 {item.icon}
@@ -278,4 +289,10 @@ function SidebarNavigation({
       </nav>
     </>
   );
+}
+
+function isNavigationItemActive(pathname: string, href: string) {
+  return href === "/platform-admin"
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
 }

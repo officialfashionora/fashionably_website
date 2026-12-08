@@ -2,7 +2,36 @@ import { Request, Response } from "express";
 import Product from "../models/product.model.js";
 
 const PUBLIC_PRODUCT_SELECT =
-    "name slug description brand category images price originalPrice currency partnerBusiness";
+    "name slug description brand category images price originalPrice currency sourceType stockQuantity partnerBusiness";
+
+export async function getPublicFashionoraProducts(
+    _req: Request,
+    res: Response
+) {
+    try {
+        const products = await Product.find({
+            productType: "fashionora",
+            sourceType: "fashionora_owned",
+            status: "published",
+        })
+            .select(
+                "name slug images price originalPrice currency stockQuantity"
+            )
+            .sort({ createdAt: -1 })
+            .lean();
+
+        return res.status(200).json({
+            success: true,
+            products,
+        });
+    } catch (error) {
+        console.error("Unable to fetch public Fashionora products.", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch products.",
+        });
+    }
+}
 
 export async function getPublicFashionoraProduct(
     req: Request,
@@ -53,6 +82,11 @@ export async function getPublicFashionoraProduct(
                 price: product.price,
                 originalPrice: product.originalPrice,
                 currency: product.currency,
+                sourceType: product.sourceType,
+                stockQuantity:
+                    product.sourceType === "fashionora_owned"
+                        ? product.stockQuantity
+                        : undefined,
                 partnerBusiness,
             },
         });

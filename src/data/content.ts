@@ -120,15 +120,11 @@ export const brandPartnershipContent = {
     "Ask Fashionora recommendations",
   ],
   buttonText: "Become a partner",
-  buttonHref: "/contact",
+  buttonHref: "/contact?type=brand-partnership",
 };
 
 export const footerContent = {
   description: "Fashion, beauty and lifestyle, with honest reviews and an AI guide.",
-  newsletter: {
-    placeholder: "Email address",
-    buttonText: "Subscribe",
-  },
   columns: [
     {
       heading: "Explore",

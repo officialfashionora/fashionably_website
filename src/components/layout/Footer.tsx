@@ -34,28 +34,6 @@ export default function Footer() {
             <p className="mt-3 max-w-[340px] text-[12px] leading-relaxed text-muted md:mt-5 md:text-base">
               {footerContent.description}
             </p>
-
-            <form onSubmit={handleSubscribe} className="mt-4 flex max-w-[480px] items-end gap-2 md:mt-8">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  setMessage("");
-                }}
-                placeholder={footerContent.newsletter.placeholder}
-                aria-label="Email address"
-                className="min-w-0 flex-1 border-b border-ink bg-transparent py-2 text-[13px] text-ink outline-none placeholder:text-muted md:py-3 md:text-sm"
-              />
-              <button
-                type="submit"
-                className="shrink-0 bg-ink px-4 py-2.5 text-[9px] font-medium uppercase tracking-[0.14em] text-paper transition-opacity hover:opacity-80 md:px-6 md:py-3.5 md:text-[10px]"
-              >
-                {footerContent.newsletter.buttonText}
-              </button>
-            </form>
-
             {message && (
               <p role="status" className="mt-2 text-xs text-muted">
                 {message}

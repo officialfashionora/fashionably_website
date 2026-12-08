@@ -26,6 +26,11 @@ import publicBusinessRoutes from "./routes/publicBusinessRoutes.js";
 import platformAdminInfluencerRoutes from "./routes/platformAdminInfluencerRoutes.js";
 import influencerPortalRoutes from "./routes/influencerPortalRoutes.js";
 import publicFashionoraProductRoutes from "./routes/publicFashionoraProductRoutes.js";
+import customerAuthRoutes from "./routes/customerAuthRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
+import publicOrderRoutes from "./routes/publicOrderRoutes.js";
+import commissionRoutes from "./routes/commissionRoutes.js";
+import partnershipEnquiryRoutes from "./routes/partnershipEnquiryRoutes.js";
 
 
 dotenv.config();
@@ -71,6 +76,7 @@ app.use("/api/platform-admin/products", productRoutes);
 app.use("/api/product-clicks", productClickRoutes);
 app.use("/api/public/products", publicProductRoutes);
 app.use("/api/public/fashionora-products", publicFashionoraProductRoutes);
+app.use("/api/customer/auth", customerAuthRoutes);
 app.use("/api/public/businesses", publicBusinessRoutes);
 app.use("/api/platform-admin/images", imageUploadRoutes);
 app.use("/api/platform-admin/businesses", businessRoutes);
@@ -80,6 +86,10 @@ app.use(
   "/api/platform-admin/external-affiliate-products",
   externalAffiliateRoutes
 );
+app.use("/api/platform-admin/orders", orderRoutes);
+app.use("/api/public/orders", publicOrderRoutes);
+app.use("/api/platform-admin/commissions", commissionRoutes);
+app.use("/api/public/partnership-enquiries", partnershipEnquiryRoutes);
 
 app.post("/api/admin/auth/logout", (_req, res) => {
   res.clearCookie(EDITOR_SESSION_COOKIE, {
